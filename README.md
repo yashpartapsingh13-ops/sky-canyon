@@ -115,6 +115,25 @@ python tools/sim.py fx            # writes fx/flame.webp, fx/boom.webp, fx/smoke
 python tools/preview.py fx/flame.webp flame preview.png
 ```
 
+## How the jet flies
+
+The flight model (`FLT` in `js/game.js`) follows the real F/A-18E: weight 19.2 t, wing 46.45 m2, two engines with about 98 kN each in afterburner.
+Lift and drag against angle of attack are NASA's fitted wind-tunnel curves for the F-18, so hard turns cost speed, slow flight ends in a stall and
+drag rises sharply near Mach 1. The stick asks for G and roll rate, as in the real fly-by-wire system (limit 7.5 G).
+
+`node tools/flight_test.mjs` flies measured manoeuvres and prints them next to published figures:
+
+| | Game | Real |
+|---|---|---|
+| Sustained turn, sea level | 17.9 deg/s | 18 deg/s |
+| Sustained turn, 15,000 ft | 12.0 deg/s | 11.6 deg/s |
+| Climb energy at Mach 0.9, 10,000 ft | 598 ft/s | 600-699 ft/s |
+| Approach, nose angle | 8 deg | 8.1 deg |
+
+Sources: Cao, Garrett, Hoffman, Stalford, [NASA CR-187469](https://ntrs.nasa.gov/citations/19910004091) (lift and drag); GAO/NSIAD-96-98, Navy figures as
+quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-super-hornet-technical-data-and-discussion/20295) (turn rates, climb energy);
+[NAVAIR](https://www.navair.navy.mil/product/FA-18EF-Super-Hornet) (engines, size). Roll rate (200 deg/s) and engine spool times are estimates.
+
 ## Credits
 
 - three.js r128 (MIT licence), loaded from cdnjs and jsDelivr.
