@@ -320,7 +320,7 @@ void terrainSurf(vec3 p,vec3 n,out vec3 col,out float rough,out vec3 nO){
   vec3 forest=0.68*pow(fq.rgb,vec3(2.2))*mix(vec3(0.75,0.85,0.6),vec3(0.62,0.95,0.42),smoothstep(0.45,0.7,m2));
   forest=mix(forest*1.25,grass*vec3(0.42,0.5,0.4),clamp(0.3+0.9*(m2-0.35)+(gg.a-fq.a)*0.7,0.0,0.8));
   {float cn=n2(p.xz*0.11)*0.6+n2(p.xz*0.037+5.0)*0.4;forest=mix(forest,vec3(0.020,0.031,0.013)*(0.35+1.3*cn),smoothstep(1500.0,3000.0,dist));}
-  float fpx=max(length(gPx),length(gPy)),fdt=1.0-smoothstep(1.2,4.5,fpx);float fz=smoothstep(1700.0,3000.0,dist),fmk=smoothstep(0.12,0.55,vTx.x+(fq.a-gg.a)*0.35);if(fz>0.0){float fN=fbm(p.xz*0.0105+2.0,5)-0.48;fmk=mix(fmk,smoothstep(0.24,0.36,vTx.x+fN*0.62)*step(0.02,vTx.x),fz);}
+  float fpx=max(length(gPx),length(gPy)),fdt=1.0-smoothstep(1.2,4.5,fpx);float fz=smoothstep(1700.0,3000.0,dist),fmk=smoothstep(0.12,0.55,vTx.x+(fq.a-gg.a)*0.35);if(fz>0.0){float fN=fbm(p.xz*0.0105+2.0,5)-0.48;fmk=mix(fmk,smoothstep(0.27,0.35,vTx.x*0.85+fN*0.95)*step(0.02,vTx.x),fz);}
   grass*=vec3(1.30,1.36,1.02);col=mix(grass,forest,fmk);
   {float gk=near2*(1.0-smoothstep(0.1,0.4,vTx.x));vec2 gq=mat2(0.81,0.59,-0.59,0.81)*p.xz;vec4 g3=mix(texture(tSrfA,vec3(p.xz/2.3,1.0)),texture(tSrfA,vec3(gq/3.7,1.0)),smoothstep(0.35,0.65,n2(p.xz*0.31)));gk*=1.0-smoothstep(12.0,60.0,dist);float cl=n2(p.xz*0.9)*0.6+n2(p.xz*2.7)*0.4,bare=smoothstep(0.66,0.80,fbm(p.xz*0.075+5.0,4)+0.12*(cl-0.5));col*=mix(1.0,(0.45+1.1*cl)*(0.55+0.9*g3.g/0.34*0.5),gk);col=mix(col,vec3(0.13,0.10,0.068)*(0.6+g3.a*0.8),bare*0.75*gk);}
   {float lg=dot(col,vec3(0.3,0.59,0.11));col=mix(vec3(lg)*vec3(1.03,1.0,0.86),col,0.94);}
@@ -343,12 +343,12 @@ void terrainSurf(vec3 p,vec3 n,out vec3 col,out float rough,out vec3 nO){
   if(slW>0.0){vec4 sq=texture(tSrfA,vec3((p.xz+vec2(m2-0.5,m1-0.5)*30.0)/47.0,6.0)),sr=texture(tSrfA,vec3(p.zx/163.0+0.4,6.0));vec3 slb=pow(mix(sq.rgb,sr.rgb,0.35+0.4*far1),vec3(2.2))*1.15;col=mix(col,slb,smoothstep(0.25,0.7,slW+(sq.a-0.5)*0.5*(1.0-far1))*0.9);}
   {float lg=smoothstep(0.50,0.68,rH*0.34+n2(vec2(p.x+p.z,h*2.3)*0.043)*0.34+n2(p.xz*0.16+h*0.11)*0.26+(0.62-sl)*0.55)*(1.0-smoothstep(560.0,980.0,h+m1*260.0));rock=mix(rock,mix(vec3(0.050,0.066,0.022),vec3(0.092,0.098,0.034),m3)*(0.6+0.8*rH),lg*0.82);}
   col=mix(col,scree,scW);col=mix(col,rock,rkW);
-  float sd=1.0-smoothstep(1.0,5.0,h+m3*3.0);col=mix(col,vec3(0.19,0.165,0.12)*(0.85+0.3*gb.a),sd);
-  float wet=1.0-smoothstep(0.2,2.6,h+m3*0.8);col*=mix(1.0,0.5,wet);
-  float snl=1330.0+(m1-0.5)*360.0;
-  float sn=smoothstep(snl,snl+60.0,h+rH*50.0+m3*20.0+(1.0-ao)*120.0)*(1.0-smoothstep(0.42,0.68,sl-(rH-0.5)*0.3-(1.0-ao)*0.4));
+  float sd=1.0-smoothstep(1.3,5.6,h+m3*2.6+(m2-0.5)*3.0);if(sd>0.0){vec4 pb=mix(texture(tSrfA,vec3(p.xz/5.2,2.0)),texture(tSrfA,vec3(p.zx/14.0+0.3,2.0)),0.4);vec3 peb=pow(pb.rgb,vec3(2.2))*vec3(1.42,1.40,1.32)*(0.72+0.5*m3)*mix(1.0,0.45+1.1*pb.a,1.0-smoothstep(40.0,240.0,dist));col=mix(col,peb,smoothstep(0.15,0.6,sd+(pb.a-0.5)*0.4));}
+  float wet=1.0-smoothstep(0.1,1.1,h+m3*0.5);col*=mix(1.0,0.5,wet);
+  float snl=1290.0+(m1-0.5)*420.0,snr=(rc.a-0.5)*0.55+(rd4.a-0.5)*0.45;
+  float sn=smoothstep(snl,snl+110.0,h+rH*50.0-snr*260.0+m3*20.0+(1.0-ao)*120.0)*(1.0-smoothstep(0.30,0.46,sl+snr*0.75+(m2-0.5)*0.12-(1.0-ao)*0.3));
   if(sn>0.0){vec4 s1=texture(tSrfA,vec3(p.xz/79.0,8.0)),s2=texture(tSrfA,vec3(p.zx/410.0+0.3,8.0));col=mix(col,vec3(0.80,0.83,0.88)*(0.62+0.42*(pow(s1.g,2.2)*0.5+pow(s2.g,2.2)*0.5)/0.63),sn);}
-  rough=mix(mix(mix(0.96,0.88,rkW),0.92,scW),0.45,sn);rough=mix(rough,0.32,wet);
+  rough=mix(mix(mix(0.96,0.88,rkW),0.92,scW),0.45,sn);rough=mix(rough,0.68,wet);
   float rdM=0.0;
   if(rdx<7.0){float asp=1.0-smoothstep(3.6,4.0,rdx);rdM=asp*0.75;
     vec4 at=texture(tSrfA,vec3(p.xz/3.3,4.0));float rn=fbm(p.xz*0.12,3),fr=max(fwidth(rdx),0.01);
@@ -391,7 +391,7 @@ void pave(out vec3 c,out float rg,out vec3 nO,out float al){
   float oil=smoothstep(0.62,0.8,fbm(p*0.17+31.0,4));c*=1.0-0.55*oil;rg=mix(0.8,0.5,oil);
   #else
   float lane=floor(v/5.0+0.5),sd=(abs(fract(v/5.0+0.5)-0.5)-0.5)*5.0;float seg=floor((u+lane*61.0)/230.0);
-  c*=vec3(0.56,0.565,0.58)*(0.80+0.42*h2(vec2(lane+3.0,seg)))*mix(0.70,1.26,m)*mix(0.9,1.1,m2);
+  c*=vec3(0.80,0.80,0.81)*(0.80+0.42*h2(vec2(lane+3.0,seg)))*mix(0.70,1.26,m)*mix(0.9,1.1,m2);
   /* tar in the joints between lanes, across the runway, and along wandering cracks */
   float jw=0.035+0.05*n2(vec2(lane*7.0,u*0.5)),jt=BX(sd,jw,fx)*smoothstep(0.25,0.45,n2(vec2(lane*3.0+1.0,u*0.03)));
   float cu=u+lane*17.0+2.0*n2(vec2(v*0.6,lane)),ju=BX((0.5-abs(fract(cu/47.0)-0.5))*47.0,0.05,fu)*step(0.35,h2(vec2(lane,floor(cu/47.0+0.5))));
@@ -435,7 +435,7 @@ void pave(out vec3 c,out float rg,out vec3 nO,out float al){
 const SUN_HOOK=THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );','getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );directLight.color*=scSun;');
 function patch(mat,terrain,tree,o){
   o=o||{};
-  mat.customProgramCacheKey=()=>(terrain?'sc-ter':tree?'sc-tree':'sc-atmo')+(o.fol?'-fol':'')+(o.far?'-far':'')+(o.ts?'-ts':'')+(o.pv!==undefined?'-pv'+o.pv:'')+(o.win?'-win':'')+'11';
+  mat.customProgramCacheKey=()=>(terrain?'sc-ter':tree?'sc-tree':'sc-atmo')+(o.fol?'-fol':'')+(o.far?'-far':'')+(o.ts?'-ts':'')+(o.pv!==undefined?'-pv'+o.pv:'')+(o.win?'-win':'')+(o.bk?'-bk':'')+'12';
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,AU);
     if(o.far){Object.assign(sh.uniforms,vegU);sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.0,1.0,0.0);')
@@ -457,6 +457,7 @@ function patch(mat,terrain,tree,o){
     if(o.far)f='uniform sampler2D tFar,tFarN;varying vec2 vFuv,vRot;varying vec3 vTnt;\n'+f.replace('#include <map_fragment>','vec4 ft=texture2D(tFar,vFuv);diffuseColor.rgb=pow(ft.rgb,vec3(2.2))*vTnt;{float lg=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));diffuseColor.rgb=mix(diffuseColor.rgb,lg*vec3(0.8,1.0,0.5),0.62);}float fd=length(vW-cameraPosition);diffuseColor.a=ft.a*(1.0+clamp(fd/900.0,0.0,1.3));')
       .replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 nt=texture2D(tFarN,vFuv).xyz*2.0-1.0;nt=vec3(nt.x*vRot.x+nt.z*vRot.y,nt.y,-nt.x*vRot.y+nt.z*vRot.x);vec3 normal=normalize((viewMatrix*vec4(nt,0.0)).xyz);vec3 geometryNormal=normal;');
     else if(o.fol)f=f.replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;');
+    if(o.bk)f=f.replace('#include <map_fragment>','#include <map_fragment>\n{float lb=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lb)*vec3(1.08,1.0,0.90),0.86)*0.72;}');
     /* not every room has its light on */
     if(o.win)f=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=step(0.38,h2(floor(vW.xz/4.5)+floor(vW.y/3.1)*7.0))*(0.6+0.8*h2(floor(vW.xz/4.5)+3.0));');
     if(o.pv!==undefined){
@@ -505,8 +506,8 @@ sunLight.shadow.bias=-.0004;sunLight.shadow.normalBias=.02;
 scene.add(sunLight);scene.add(sunLight.target);
 
 const TODS={
-  golden:{el:8.5,az:118,mie:1.0,haze:.95,g:.8,cover:.5,E:3.6,exp:1.95},
-  morning:{el:25,az:-55,mie:.8,haze:.8,g:.8,cover:.53,E:3.4,exp:1.8},
+  golden:{el:8.5,az:118,mie:1.0,haze:.95,g:.8,cover:.5,E:3.6,exp:1.95,env:1.75},
+  morning:{el:25,az:-55,mie:.8,haze:.8,g:.8,cover:.53,E:3.4,exp:1.75,env:1.5},
   midday:{el:49,az:15,mie:.7,haze:.75,g:.8,cover:.52,E:3.3,exp:1.62},
   night:{el:36,az:-152,mie:.7,haze:.8,g:.76,cover:.46,E:.05,exp:8,night:1}
 };
@@ -554,7 +555,7 @@ function setTOD(){
   if(water&&water.material.uniforms&&water.material.uniforms.sunDirection){water.material.uniforms.sunDirection.value.copy(sunDir);water.material.uniforms.sunColor.value.copy(sunLight.color).multiplyScalar(I)}
   if(HM.n){HM.dirty=HM.farD=true;HM.wait=0}
   if(typeof setNight==='function')setNight(n);
-  const prev=envRT;AU.uRefl.value=1;AU.uEnvK.value=n?3.2:1.3;envRT=pmrem.fromScene(skyScene,0,.1,100);AU.uEnvK.value=1;AU.uRefl.value=0;if(typeof ck!=='undefined')ck.environment=envRT.texture;scene.environment=envRT.texture;if(prev)prev.dispose();
+  const prev=envRT;AU.uRefl.value=1;AU.uEnvK.value=n?3.2:(T.env||1.3);envRT=pmrem.fromScene(skyScene,0,.1,100);AU.uEnvK.value=1;AU.uRefl.value=0;if(typeof ck!=='undefined')ck.environment=envRT.texture;scene.environment=envRT.texture;if(prev)prev.dispose();
 }
 
 /* ---------- generated surface textures (rock, scree, grass) ---------- */
@@ -772,10 +773,10 @@ function natGeo(A,keys){
     for(let j=0;j<p.i;j++)I0[ix+j]=i[j]+v;g.addGroup(ix,p.i,m);v+=p.n;ix+=p.i});
   g.setAttribute('position',new THREE.BufferAttribute(P0,3));g.setAttribute('normal',new THREE.BufferAttribute(N0,3));g.setAttribute('uv',new THREE.BufferAttribute(U0,2));g.setAttribute('color',new THREE.BufferAttribute(C0,3));g.setIndex(new THREE.BufferAttribute(I0,1));return g;
 }
-const SPN=['pine','spruce','broadleaf'],TINT=[[.46,.48,.46],[.95,.98,.9],[1.75,1.72,.86]],BARK=['#a8a29a','#a39c92','#8f8d86'];
+const SPN=['pine','spruce','broadleaf'],TINT=[[.46,.48,.46],[.95,.98,.9],[1.45,1.50,.86]],BARK=['#a8a29a','#a39c92','#8f8d86'];
 const vegU={uLod:{value:new THREE.Vector4(0,0,0,0)},uTC:{value:SPN.map(n=>new THREE.Vector2(NAT.trees[n].cy,NAT.trees[n].r))},uTint:{value:TINT.map(t=>new THREE.Vector3(...t))},tFar:{value:null},tFarN:{value:null}};
 const folMats=[],SP=SPN.map((n,k)=>{const A=NAT.trees[n],leaf=natTx(A.leaf,true);
-  const bark=patch(new THREE.MeshStandardMaterial({color:lin(BARK[k]),map:natTx(A.bark,true,true),normalMap:natTx(A.barkn,false,true),vertexColors:true,roughness:.95,metalness:0,envMapIntensity:.9}),false,true);
+  const bark=patch(new THREE.MeshStandardMaterial({color:lin(BARK[k]),map:natTx(A.bark,true,true),normalMap:natTx(A.barkn,false,true),vertexColors:true,roughness:.95,metalness:0,envMapIntensity:.9}),false,true,{bk:1});
   const fol=patch(new THREE.MeshStandardMaterial({color:new THREE.Color(...TINT[k]),map:leaf,vertexColors:true,alphaTest:.4,side:THREE.DoubleSide,roughness:1,metalness:0,envMapIntensity:.95}),false,true,{fol:1});folMats.push(fol);
   return {geo:[natGeo(A,['bark0','leaf0']),natGeo(A,['bark1','leaf1'])],mats:[bark,fol],leaf}});
 vegU.tFar.value=natTx(NAT.far,false);vegU.tFarN.value=natTx(NAT.farn,false);
@@ -814,7 +815,7 @@ function updTrees(){
 /* grass tufts within 50 m, only when flying or standing close to the ground */
 const GRS={L:[],at:[1e9,1e9]},GRL=[{R:25,C:2.05,r0:0,n:560,part:1},{R:100,C:3.5,r0:21,n:2600,part:.2}];
 function initGrass(){GRS.L.forEach(t=>{scene.remove(t);t.geometry.dispose()});GRS.L=[];if(S.q==='fast')return;const A=window.SCA.buildings.grass;
-  if(!GRS.g){GRS.g=natGeo(A,['bark0']);GRS.g.clearGroups();GRS.tx=natTx(A.col,true);GRS.mat=patch(new THREE.MeshStandardMaterial({color:new THREE.Color(.62,.72,.46),map:GRS.tx,vertexColors:true,alphaTest:.4,side:THREE.DoubleSide,roughness:1,metalness:0,envMapIntensity:1.1}),false,true,{fol:1,ts:1});folMats.push(GRS.mat)}
+  if(!GRS.g){GRS.g=natGeo(A,['bark0']);GRS.g.clearGroups();GRS.tx=natTx(A.col,true);GRS.mat=patch(new THREE.MeshStandardMaterial({color:new THREE.Color(.84,.95,.50),map:GRS.tx,vertexColors:true,alphaTest:.4,side:THREE.DoubleSide,roughness:1,metalness:0,envMapIntensity:1.1}),false,true,{fol:1,ts:1});folMats.push(GRS.mat)}
   for(const l of GRL){const g=shareGeo(GRS.g),ix=GRS.g.index;if(l.part<1){const k=Math.floor(ix.count*l.part/3)*3;g.setIndex(new THREE.BufferAttribute(ix.array.slice(ix.count-k),1))}
     g.setAttribute('ish',new THREE.InstancedBufferAttribute(new Float32Array(l.n).fill(1),1));
     const t=new THREE.InstancedMesh(g,GRS.mat,l.n);t.setColorAt(0,tcol.setRGB(1,1,1));t.instanceMatrix.setUsage(THREE.DynamicDrawUsage);t.instanceColor.setUsage(THREE.DynamicDrawUsage);t.frustumCulled=false;t.receiveShadow=true;t.layers.set(1);t.count=0;scene.add(t);GRS.L.push(t)}
@@ -891,7 +892,7 @@ function toGeo(parts){
   g.setAttribute('uv',new THREE.Float32BufferAttribute(cat('U'),2));g.setAttribute('color',new THREE.Float32BufferAttribute(cat('C'),3));
   let st=0;parts.forEach((p,i)=>{const n=p.P.length/3;g.addGroup(st,n,i);st+=n});return g;
 }
-const forestAt=(x,z,y,ny)=>y<2||y>930||ny<.7?0:clamp((pn(x*.0042+9,z*.0042)+pn(x*.02,z*.02)*.35+.16)*2.6,0,1)*(1-sstep(740,930,y));
+const forestAt=(x,z,y,ny)=>y<2||y>930||ny<.7||onAirport(x,z,34)?0:clamp((pn(x*.0042+9,z*.0042)+pn(x*.02,z*.02)*.35+.16)*2.6,0,1)*(1-sstep(740,930,y));
 const AOD=[1,0,-1,0,0,1,0,-1,1,1,1,-1,-1,1,-1,-1];
 const dummy=new THREE.Object3D(),tcol=new THREE.Color();
 function mkInst(geo,mat,n,layer){const g2=geo.clone();g2.setAttribute('ish',new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1),1));
