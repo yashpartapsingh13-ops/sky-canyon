@@ -226,6 +226,7 @@ vec3 skyCol(vec3 dir,float disk){
     else{vec3 rt=normalize(cross(vec3(0.0,1.0,0.0),uSunDir)),up=cross(uSunDir,rt);vec2 q=vec2(dot(dir,rt),dot(dir,up))/0.011;float r2=dot(q,q);
       if(r2<1.3){float z=sqrt(max(1.0-r2,0.0)),mr=0.72+0.28*sin(q.x*7.0+sin(q.y*6.0)*1.7)*sin(q.y*5.0+1.3+sin(q.x*4.0));c=mix(c,vec3(1.0,0.97,0.9)*0.62*mr*(0.55+0.45*z),smoothstep(1.06,0.94,r2));}
       c+=vec3(0.5,0.62,0.85)*(0.05*exp(-a*26.0)+0.012*exp(-a*7.0));}}
+  c*=mix(vec3(1.0),vec3(1.17,0.955,0.965),smoothstep(0.36,0.10,uSunDir.y)*(1.0-uNight)*smoothstep(0.50,0.0,dir.y));
   return c*(1.0-0.42*uNight);
 }
 float h2(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
@@ -273,6 +274,7 @@ vec3 applyAtmo(vec3 c,vec3 p){
   vec3 f=1.0-exp(-dd*uFogD*(vec3(5.8e-6,13.5e-6,33.1e-6)*SCSEG(8000.0)+vec3(7.0e-6,7.2e-6,7.6e-6)*uMieK*SCSEG(1100.0)));
   vec3 fc=skyCol(normalize(vec3(dir.x,max(dir.y,0.0)*0.3+0.012,dir.z)),0.0);
   if(dir.y<0.0)fc=mix(fc,skyCol(normalize(vec3(dir.x,0.3,dir.z)),0.0),smoothstep(-0.04,-0.6,dir.y)*0.6);
+  if(uNight>0.5){float ln=dot(c,vec3(0.3,0.59,0.11));c=mix(vec3(ln)*vec3(0.84,0.96,1.18),c,mix(0.38,1.0,smoothstep(0.006,0.05,ln)));}
   c=mix(c,fc,f);
   #ifdef SC_CLD
   if(uVol>0.5&&uRefl<0.5&&max(cameraPosition.y,p.y)>uBase&&dd>60.0){vec4 cv=texture2D(tCloud,gl_FragCoord.xy/uRes);c=c*(1.0-cv.a)+cv.rgb;}
@@ -321,7 +323,7 @@ void terrainSurf(vec3 p,vec3 n,out vec3 col,out float rough,out vec3 nO){
   forest=mix(forest*1.25,grass*vec3(0.42,0.5,0.4),clamp(0.3+0.9*(m2-0.35)+(gg.a-fq.a)*0.7,0.0,0.8));
   {float cn=n2(p.xz*0.11)*0.6+n2(p.xz*0.037+5.0)*0.4;forest=mix(forest,vec3(0.020,0.031,0.013)*(0.35+1.3*cn),smoothstep(1500.0,3000.0,dist));}
   float fpx=max(length(gPx),length(gPy)),fdt=1.0-smoothstep(1.2,4.5,fpx);float fz=smoothstep(1700.0,3000.0,dist),fmk=smoothstep(0.12,0.55,vTx.x+(fq.a-gg.a)*0.35);if(fz>0.0){float fN=fbm(p.xz*0.0105+2.0,5)-0.48;fmk=mix(fmk,smoothstep(0.27,0.35,vTx.x*0.85+fN*0.95)*step(0.02,vTx.x),fz);}
-  grass*=vec3(1.30,1.36,1.02);col=mix(grass,forest,fmk);
+  grass*=vec3(1.13,1.13,0.98);col=mix(grass,forest,fmk);
   {float gk=near2*(1.0-smoothstep(0.1,0.4,vTx.x));vec2 gq=mat2(0.81,0.59,-0.59,0.81)*p.xz;vec4 g3=mix(texture(tSrfA,vec3(p.xz/2.3,1.0)),texture(tSrfA,vec3(gq/3.7,1.0)),smoothstep(0.35,0.65,n2(p.xz*0.31)));gk*=1.0-smoothstep(12.0,60.0,dist);float cl=n2(p.xz*0.9)*0.6+n2(p.xz*2.7)*0.4,bare=smoothstep(0.66,0.80,fbm(p.xz*0.075+5.0,4)+0.12*(cl-0.5));col*=mix(1.0,(0.45+1.1*cl)*(0.55+0.9*g3.g/0.34*0.5),gk);col=mix(col,vec3(0.13,0.10,0.068)*(0.6+g3.a*0.8),bare*0.75*gk);}
   {float lg=dot(col,vec3(0.3,0.59,0.11));col=mix(vec3(lg)*vec3(1.03,1.0,0.86),col,0.94);}
   float rxx=routeX(p.z)+78.0+18.0*sin(p.z*0.0021+0.6),rdx=abs(p.x-rxx);float rAl=p.z;
@@ -341,7 +343,7 @@ void terrainSurf(vec3 p,vec3 n,out vec3 col,out float rough,out vec3 nO){
   float scW=(1.0-rkW)*smoothstep(0.15,0.29,sl+(sc.a-0.5)*0.2+(1.0-ao)*0.25)*smoothstep(190.0,520.0,h+m2*190.0);
   float slW=(1.0-rkW)*smoothstep(0.10,0.22,sl+(m2-0.5)*0.16+(gc.a-0.5)*0.12)*(1.0-0.65*fmk)*(1.0-scW)*step(9.0,rdx);
   if(slW>0.0){vec4 sq=texture(tSrfA,vec3((p.xz+vec2(m2-0.5,m1-0.5)*30.0)/47.0,6.0)),sr=texture(tSrfA,vec3(p.zx/163.0+0.4,6.0));vec3 slb=pow(mix(sq.rgb,sr.rgb,0.35+0.4*far1),vec3(2.2))*1.15;col=mix(col,slb,smoothstep(0.25,0.7,slW+(sq.a-0.5)*0.5*(1.0-far1))*0.9);}
-  {float lg=smoothstep(0.50,0.68,rH*0.34+n2(vec2(p.x+p.z,h*2.3)*0.043)*0.34+n2(p.xz*0.16+h*0.11)*0.26+(0.62-sl)*0.55)*(1.0-smoothstep(560.0,980.0,h+m1*260.0));rock=mix(rock,mix(vec3(0.050,0.066,0.022),vec3(0.092,0.098,0.034),m3)*(0.6+0.8*rH),lg*0.82);}
+  {float lg=smoothstep(0.56,0.66,rH*0.36+n2(vec2(p.x+p.z,h*2.3)*0.043)*0.26+n2(vec2(p.x-p.z,h*1.7)*0.21)*0.20+n2(vec2(p.x+p.z,h*2.0)*0.83)*0.16*fdt+0.08*(1.0-fdt)+(0.62-sl)*0.55)*(1.0-smoothstep(560.0,980.0,h+m1*260.0));rock=mix(rock,mix(vec3(0.050,0.066,0.022),vec3(0.092,0.098,0.034),m3)*(0.6+0.8*rH),lg*0.78);}
   col=mix(col,scree,scW);col=mix(col,rock,rkW);
   float sd=1.0-smoothstep(1.3,5.6,h+m3*2.6+(m2-0.5)*3.0);if(sd>0.0){vec4 pb=mix(texture(tSrfA,vec3(p.xz/5.2,2.0)),texture(tSrfA,vec3(p.zx/14.0+0.3,2.0)),0.4);vec3 peb=pow(pb.rgb,vec3(2.2))*vec3(1.42,1.40,1.32)*(0.72+0.5*m3)*mix(1.0,0.45+1.1*pb.a,1.0-smoothstep(40.0,240.0,dist));col=mix(col,peb,smoothstep(0.15,0.6,sd+(pb.a-0.5)*0.4));}
   float wet=1.0-smoothstep(0.1,1.1,h+m3*0.5);col*=mix(1.0,0.5,wet);
@@ -367,6 +369,7 @@ void terrainSurf(vec3 p,vec3 n,out vec3 col,out float rough,out vec3 nO){
     vec3 skN=vec3((n2(vec2((p.x+0.6)*0.3,h*0.011))-n2(vec2(p.x*0.3,h*0.011)))*(1.0-zw),0.0,(n2(vec2((p.z+0.6)*0.3+51.0,h*0.011))-n2(vec2(p.z*0.3+51.0,h*0.011)))*zw);
     pert=rn*rkW*1.15+(scW>0.01&&near>0.0?triN(2.0,p,w,1.0/13.0)*scW*0.8:vec3(0.0))+vec3(gn.x,0.0,gn.y)*(1.0-rkW-scW)*(1.0-sn)*(0.30*near+0.8*(1.0-smoothstep(14.0,85.0,dist)))*mix(0.55,1.0,n2(p.xz*0.21))+skN*(0.4+0.8*m2)*rkW;
     if(slW>0.05||far1>0.0){vec2 sg=(texture(tSrfN,vec3((p.xz+vec2(m2-0.5,m1-0.5)*30.0)/47.0,6.0)).xy*2.0-1.0)*slW*0.9+(texture(tSrfN,vec3(gw/88.0+0.61,7.0)).yx*2.0-1.0)*(1.0-rkW)*(1.0-sn)*0.5;pert+=vec3(sg.x,0.0,sg.y);}
+    if(far1>0.0&&rdx>9.0){vec2 gq=p.xz*0.0125;float e=0.30,f0=fbm(gq,4),k=far1*(0.25+0.75*fz)*smoothstep(0.015,0.16,sl)*(1.0-0.45*rkW);pert+=vec3(f0-fbm(gq+vec2(e,0.0),4),0.0,f0-fbm(gq+vec2(0.0,e),4))*3.4*k;}
     if(fz>0.0)pert+=vec3(n2(p.xz*0.16)-0.5,0.0,n2(p.zx*0.16+9.0)-0.5)*1.3*fz*fmk*fdt*(1.0-rkW)+vec3(n2(p.xz*0.021)-0.5,0.0,n2(p.zx*0.021+9.0)-0.5)*0.42*fz*fmk*(1.0-rkW);
     if(sn>0.05){vec2 sg=texture(tSrfN,vec3(p.xz/79.0,8.0)).xy*2.0-1.0;pert+=vec3(sg.x,0.0,sg.y)*sn*0.6;}
     pert*=1.0-sn*0.8;
@@ -435,7 +438,7 @@ void pave(out vec3 c,out float rg,out vec3 nO,out float al){
 const SUN_HOOK=THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );','getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );directLight.color*=scSun;');
 function patch(mat,terrain,tree,o){
   o=o||{};
-  mat.customProgramCacheKey=()=>(terrain?'sc-ter':tree?'sc-tree':'sc-atmo')+(o.fol?'-fol':'')+(o.far?'-far':'')+(o.ts?'-ts':'')+(o.pv!==undefined?'-pv'+o.pv:'')+(o.win?'-win':'')+(o.bk?'-bk':'')+'12';
+  mat.customProgramCacheKey=()=>(terrain?'sc-ter':tree?'sc-tree':'sc-atmo')+(o.fol?'-fol':'')+(o.far?'-far':'')+(o.ts?'-ts':'')+(o.pv!==undefined?'-pv'+o.pv:'')+(o.win?'-win':'')+(o.bk?'-bk':'')+'13';
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,AU);
     if(o.far){Object.assign(sh.uniforms,vegU);sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.0,1.0,0.0);')
@@ -454,7 +457,7 @@ function patch(mat,terrain,tree,o){
     f=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+(terrain?'':GI)+
       (o.fol?'float trl=pow(max(dot(normalize(vW-cameraPosition),uSunDir),0.0),5.0);reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*(trl*1.15+0.13)*scSun*directionalLights[0].color/max(uSunCol,vec3(0.05))*0.45;reflectedLight.indirectSpecular*=0.12;reflectedLight.directSpecular*=0.25;':''));
     if(o.fol)f=f.replace('#include <alphatest_fragment>',(o.far?'float al=diffuseColor.a;':'vec2 ax=dFdx(vUv)*1024.0,ay=dFdy(vUv)*1024.0;float al=diffuseColor.a*(1.0+0.3*max(0.0,0.5*log2(max(max(dot(ax,ax),dot(ay,ay)),1e-6))));')+'al=clamp((al-0.36)/max(fwidth(al),0.05)+0.5,0.0,1.0);if(al<0.12)discard;diffuseColor.a=al;'+(o.far?'':'{float lg=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));diffuseColor.rgb=mix(diffuseColor.rgb,lg*vec3(0.8,1.0,0.5),0.62);}'));
-    if(o.far)f='uniform sampler2D tFar,tFarN;varying vec2 vFuv,vRot;varying vec3 vTnt;\n'+f.replace('#include <map_fragment>','vec4 ft=texture2D(tFar,vFuv);diffuseColor.rgb=pow(ft.rgb,vec3(2.2))*vTnt;{float lg=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));diffuseColor.rgb=mix(diffuseColor.rgb,lg*vec3(0.8,1.0,0.5),0.62);}float fd=length(vW-cameraPosition);diffuseColor.a=ft.a*(1.0+clamp(fd/900.0,0.0,1.3));')
+    if(o.far)f='uniform sampler2D tFar,tFarN;varying vec2 vFuv,vRot;varying vec3 vTnt;\n'+f.replace('#include <map_fragment>','vec4 ft=texture2D(tFar,vFuv);diffuseColor.rgb=pow(ft.rgb,vec3(2.2));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(0.3,0.59,0.11)))*vec3(0.62,0.58,0.50),smoothstep(1.02,1.35,ft.r/max(ft.g,0.01)));diffuseColor.rgb*=vTnt;{float lg=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));diffuseColor.rgb=mix(diffuseColor.rgb,lg*vec3(0.8,1.0,0.5),0.62);}float fd=length(vW-cameraPosition);diffuseColor.a=ft.a*(1.0+clamp(fd/900.0,0.0,1.3));')
       .replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 nt=texture2D(tFarN,vFuv).xyz*2.0-1.0;nt=vec3(nt.x*vRot.x+nt.z*vRot.y,nt.y,-nt.x*vRot.y+nt.z*vRot.x);vec3 normal=normalize((viewMatrix*vec4(nt,0.0)).xyz);vec3 geometryNormal=normal;');
     else if(o.fol)f=f.replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;');
     if(o.bk)f=f.replace('#include <map_fragment>','#include <map_fragment>\n{float lb=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lb)*vec3(1.08,1.0,0.90),0.86)*0.72;}');
@@ -508,7 +511,7 @@ scene.add(sunLight);scene.add(sunLight.target);
 const TODS={
   golden:{el:8.5,az:118,mie:1.0,haze:.95,g:.8,cover:.5,E:3.6,exp:1.95,env:1.75},
   morning:{el:25,az:-55,mie:.8,haze:.8,g:.8,cover:.53,E:3.4,exp:1.75,env:1.5},
-  midday:{el:49,az:15,mie:.7,haze:.75,g:.8,cover:.52,E:3.3,exp:1.62},
+  midday:{el:49,az:15,mie:.75,haze:.95,g:.8,cover:.52,E:3.3,exp:1.62},
   night:{el:36,az:-152,mie:.7,haze:.8,g:.76,cover:.46,E:.05,exp:8,night:1}
 };
 /* the atmosphere: sunlight is followed through 60 km of air (molecules, dust, ozone) once for every direction in the sky */
@@ -856,6 +859,8 @@ function initFarShadow(){
   const sm=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false});TSL.b=BT.map(t=>{const m=new THREE.InstancedMesh(shareGeo(BLD[t.k].g[1]),sm,900);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.visible=false;TSL.sc.add(m);return m});
   TSL.solid=AP.solid.map(o=>{o.updateMatrixWorld(true);const m=new THREE.Mesh(o.geometry,sm);m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.visible=false;TSL.sc.add(m);return m});
 }
+/* shift a shadow camera so its picture only ever moves by whole pixels */
+function texelLock(cam,t){cam.updateMatrixWorld(true);const e=cam.matrixWorld.elements,p=cam.position;for(const o of [0,4]){const d=p.x*e[o]+p.y*e[o+1]+p.z*e[o+2],q=Math.round(d/t)*t-d;p.x+=e[o]*q;p.y+=e[o+1]*q;p.z+=e[o+2]*q}}
 function updFarShadow(all){
   if(!TSL.rt)return;const c=camera.position,R=TSL.R,sun=TSL.sun.distanceToSquared(sunDir)>1e-6;
   if(!TSL.list){
@@ -864,7 +869,7 @@ function updFarShadow(all){
     const cx=TSL.cx=Math.round(c.x/16)*16,cz=TSL.cz=Math.round(c.z/16)*16;TSL.at=[c.x,c.z];TSL.sun.copy(sunDir);TSL.dirty=false;TSL.wait=40;TSL.i=0;
     TSL.list=chunks.filter(ch=>ch.ph<0&&ch.ready&&Math.abs(ch.x0-cx)<R+TS/2&&Math.abs(ch.z0-cz)<R+TS/2);
     TSL.b.forEach((m,i)=>{let n=0;const a=m.instanceMatrix.array;for(const ch of TSL.list){const q=ch.bld[i],b=q.instanceMatrix.array;for(let j=0;j<q.count&&n<900;j++,n++){for(let k=0;k<16;k++)a[n*16+k]=b[j*16+k];a[n*16+12]+=ch.x0;a[n*16+14]+=ch.z0}}m.count=n;m.instanceMatrix.needsUpdate=true});
-    const cam=TSL.cam,gy=Math.max(0,H(cx,cz));Object.assign(cam,{left:-R,right:R,top:R,bottom:-R});cam.position.set(cx,gy,cz).addScaledVector(sunDir,3500);cam.up.set(0,1,0);cam.lookAt(cx,gy,cz);cam.updateProjectionMatrix();cam.updateMatrixWorld(true)}
+    const cam=TSL.cam,gy=Math.max(0,H(cx,cz));Object.assign(cam,{left:-R,right:R,top:R,bottom:-R});cam.position.set(cx,gy,cz).addScaledVector(sunDir,3500);cam.up.set(0,1,0);cam.lookAt(cx,gy,cz);texelLock(cam,2*R/TSF_N);cam.updateProjectionMatrix();cam.updateMatrixWorld(true)}
   const first=TSL.i===0,end=all?TSL.list.length:Math.min(TSL.list.length,TSL.i+4),rt=TSL.rt[1-TSL.cur];chunks.forEach(ch=>ch.sm.visible=false);
   for(;TSL.i<end;TSL.i++){const ch=TSL.list[TSL.i];if(!ch.fo.n)continue;ch.sm.geometry.instanceCount=ch.fo.n;ch.sm.position.set(ch.x0,0,ch.z0);ch.sm.visible=true}
   TSL.b.forEach(m=>m.visible=first&&m.count>0);TSL.solid.forEach(m=>m.visible=first);
@@ -878,7 +883,7 @@ function updTreeShadow(){
   TSH.dirty=false;const cx=Math.round(c.x/8)*8,cz=Math.round(c.z/8)*8;TSH.at=[c.x,c.z];TSH.sun.copy(sunDir);const cnt=[0,0,0];
   eachTree(cx,cz,TSH.R,(x,y,z,d,i)=>{const sp=d[i+7];if(cnt[sp]<5200)putTree(TSH.m[sp],cnt[sp]++,x,y,z,d[i+3],d[i+4])});TSH.m.forEach((t,k)=>{t.count=cnt[k];t.visible=cnt[k]>0;t.instanceMatrix.needsUpdate=true});
   TSH.b.forEach((m,i)=>{let n=0;const a=m.instanceMatrix.array;for(const ch of chunks){if(!ch.ready||Math.abs(ch.x0-cx)>TSH.R+TS/2||Math.abs(ch.z0-cz)>TSH.R+TS/2)continue;const q=ch.bld[i],b=q.instanceMatrix.array;for(let j=0;j<q.count&&n<90;j++){const e=j*16,X=b[e+12]+ch.x0,Z=b[e+14]+ch.z0;if(Math.abs(X-cx)>TSH.R||Math.abs(Z-cz)>TSH.R)continue;for(let k=0;k<16;k++)a[n*16+k]=b[e+k];a[n*16+12]=X;a[n*16+14]=Z;n++}}m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true});
-  const cam=TSH.cam,gy=Math.max(0,H(cx,cz));Object.assign(cam,{left:-TSH.R,right:TSH.R,top:TSH.R,bottom:-TSH.R,near:1,far:2600});cam.position.set(cx,gy,cz).addScaledVector(sunDir,1300);cam.up.set(0,1,0);cam.lookAt(cx,gy,cz);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+  const cam=TSH.cam,gy=Math.max(0,H(cx,cz));Object.assign(cam,{left:-TSH.R,right:TSH.R,top:TSH.R,bottom:-TSH.R,near:1,far:2600});cam.position.set(cx,gy,cz).addScaledVector(sunDir,1300);cam.up.set(0,1,0);cam.lookAt(cx,gy,cz);texelLock(cam,2*TSH.R/TSH.rt.width);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
   const p=renderer.getRenderTarget(),sa=renderer.shadowMap.autoUpdate,ac2=renderer.autoClear;renderer.shadowMap.autoUpdate=false;renderer.autoClear=true;AU.tTSh.value=null;renderer.setRenderTarget(TSH.rt);renderer.clear();renderer.render(TSH.sc,cam);renderer.setRenderTarget(p);renderer.shadowMap.autoUpdate=sa;renderer.autoClear=ac2;
   AU.tTSh.value=TSH.rt.depthTexture;AU.uTShM.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);AU.uTShC.value.set(cx,cz,TSH.R,1);
 }
