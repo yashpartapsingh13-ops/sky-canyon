@@ -1,0 +1,5 @@
+.DS_Store
+# original downloads (large, and some licences do not allow passing the source files on); links are in README.md
+assets-src/
+# rebuilt with: python3 tools/build_offline.py
+play-offline/

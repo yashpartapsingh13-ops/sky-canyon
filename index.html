@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sky canyon</title>
+<meta name="claude:search" content="A realistic open-world fighter jet game and flight simulator in the browser. Free flight with no time limit: take off from a runway, raise and lower the landing gear, fly anywhere over Dolomite-style mountains, forests, lakes and roads, and land at a second airfield with runway lights, PAPI and an ILS guide. Also dogfight enemy jets with a gun and missiles, or race through pylons. Fire, explosions and smoke come from a fluid simulation; shot-down planes burn and break apart. A rotating minimap shows terrain, lakes, roads and runways. Cockpit with canopy frame, live mirrors, analog instruments, radar and head-up display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<canvas id="ov" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+<div id="load"><b>Sky canyon</b><span id="loadmsg">Loading the 3D engine…</span></div>
+
+<div id="hud">
+  <div id="tl" class="glass"><span class="lab">Score</span><span id="score">0</span></div>
+  <div id="tc"><span id="time">20.0</span><span id="gateinfo">Next gate</span><span id="pop"></span></div>
+  <div id="tr"><button class="mini ic" id="viewbtn" title="Cockpit view" aria-label="Cockpit view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="mini ic" id="pausebtn" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="mini ic" id="fsbtn" title="Fullscreen" aria-label="Fullscreen"><svg class="fsin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button class="mini ic" id="mute" title="Sound on" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button></div>
+  <div id="bl" class="glass"><div id="spd">0<small>km/h</small></div><span class="lab" id="alt">Altitude 0 m</span><span class="lab" id="wpn" style="margin-top:4px;color:#fff">Hull 100% · Gun 800 · Missiles 4</span></div>
+  <div id="br" class="glass"><span class="lab">Afterburner</span><div id="bbar"><i id="bfill"></i></div></div>
+  <div id="simdata"></div><canvas id="mmap" aria-label="Minimap, click to zoom"></canvas><canvas id="radar" width="440" height="300"></canvas><div id="fuelw"><div id="fuelb"><i id="fuelf"></i></div><span>FUEL</span></div>
+  <div id="warn"></div>
+  <div id="arrow"></div>
+</div>
+<div id="pad"><div id="stick"><i></i></div><button id="boost">Boost</button><button id="firebtn">Fire</button><button id="misbtn">Missile</button><button id="gearbtn">Gear</button><button id="brkbtn">Brake</button><div id="thrw"><span id="thrl">0%</span><div id="thrt"><i id="thrf"></i><b id="thrk"></b></div><span>THROTTLE</span></div></div>
+
+<section id="menu" class="screen" hidden>
+  <div class="card">
+    <h1>Sky canyon</h1>
+    <p>Free flight: take off from the runway, fly anywhere with no time limit and land at the other airfield. Dogfight: hunt enemy jets with your cannon and missiles before the clock runs out. Air race: fly low between the red pylons down the river valley.</p>
+    <div class="opt"><span class="lab">Mission</span><div class="seg" id="modeseg"><button data-v="free">Free flight</button><button data-v="dogfight">Dogfight</button><button data-v="race">Air race</button></div></div>
+    <div class="opt"><span class="lab">Light</span><div class="seg" id="todseg"><button data-v="golden">Golden hour</button><button data-v="morning">Morning</button><button data-v="midday">Midday</button><button data-v="night">Night</button></div></div>
+    <div class="opt"><span class="lab">Graphics</span><div class="seg" id="qseg"><button data-v="ultra">Ultra</button><button data-v="high">High</button><button data-v="fast">Fast</button></div><span class="lab" id="perf" hidden style="color:#ffb3d1;margin-top:6px">This device looks slow at this setting. Try a lower one for smoother flying.</span></div>
+    <div class="opt"><span class="lab">Pitch</span><div class="seg" id="invseg"><button data-v="0">Up arrow climbs</button><button data-v="1">Inverted</button></div></div>
+    <div class="keys" id="keyshelp"><b>Bank and turn</b> left and right arrows or A and D · <b>Climb and dive</b> up and down arrows or W and S · <b>Cannon</b> hold Space or F · <b>Missile</b> E (wait for the lock tone) · <b>Afterburner</b> Shift · <b>Cockpit view</b> C · <b>Fullscreen</b> K · <b>Pause</b> P<br><b>Free flight</b> throttle E and Q (or the slider) · <b>Gear</b> G · <b>Brakes</b> B or Space · rotate at 250 km/h, land with the gear down below 5 m/s sink</div>
+    <button id="play" class="go">Start race</button>
+    <button id="fsmenu" class="go2 fsb">Fullscreen</button>
+    <p class="best" id="fsnote" hidden></p>
+    <p class="best">Best score: <b id="bestm">0</b></p>
+  </div>
+</section>
+<section id="pause" class="screen" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <p>The clock is stopped.</p>
+    <button id="resume" class="go">Resume</button>
+    <button id="mute2" class="go2">Sound on</button>
+    <button id="fspause" class="go2 fsb">Fullscreen</button>
+    <button id="quit" class="go2">Back to menu</button>
+  </div>
+</section>
+<section id="over" class="screen" hidden>
+  <div class="card">
+    <h2 id="overT">Time's up</h2>
+    <div class="stats">
+      <div><b id="oScore">0</b><span>Score</span></div>
+      <div><b id="oGates">0</b><span id="oGatesL">Kills</span></div>
+      <div><b id="oTop">0</b><span>Top km/h</span></div>
+    </div>
+    <button id="again" class="go">Race again</button>
+    <button id="tomenu" class="go2">Menu</button>
+    <p class="best" id="oBest"></p>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Water.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="assets/f18.js"></script>
+<script src="assets/su57.js"></script>
+<script src="assets/nature.js"></script>
+<script src="assets/range.js"></script>
+<script src="assets/buildings.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
