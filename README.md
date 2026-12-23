@@ -101,6 +101,7 @@ tools/safe.sh $B tools/blender/build_su57.py             # enemy jet   -> assets
 tools/safe.sh $B tools/blender/build_trees.py -- pine    # also: spruce, broadleaf, rock
 tools/safe.sh $B tools/blender/build_ground.py           # ground textures
 python3 tools/blender/pack_nature.py                     # joins trees, rock and ground -> assets/nature.js
+tools/safe.sh $B tools/blender/build_cars.py             # traffic, then run pack_buildings.py
 tools/safe.sh $B tools/blender/build_explosion.py -- <vdb folder>   # crash explosion -> fx/crash.webp
 tools/safe.sh $B tools/blender/build_buildings.py        # buildings, truck and grass (add "-- chalet" for just one)
 python3 tools/blender/pack_buildings.py                  # joins them -> assets/buildings.js
@@ -137,6 +138,8 @@ python tools/preview.py fx/flame.webp flame preview.png
   ["Grass pack"](https://sketchfab.com/3d-models/422f42f618d342c6958b02613dc57403) by [LOLIPOP](https://sketchfab.com/lolipop_1707).
 - Chapel: "Chapel" by Kyb3r Project, from BlenderKit (royalty free).
 - Street and apron lamps: ["Street Light"](https://sketchfab.com/3d-models/2d44b333f56c4faaab1bd2007868cc37) by [KloWorks](https://sketchfab.com/kloworks), CC BY 4.0. Changed: simplified, resized, texture packed.
+- Traffic: ["Kiri '10"](https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6), ["Kiri '94"](https://sketchfab.com/3d-models/kiri-94-low-poly-model-b92072c8cd9d4ee6b3c0be45de48223c) and ["LCT 3000 '07"](https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052) by [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky),
+  ["Generic 80s european car"](https://sketchfab.com/3d-models/generic-80s-european-car-af108d4773df4722a62420f65dd5b8fe) by [Henry VIII](https://sketchfab.com/henryviii), all CC BY 4.0. Changed: simplified, interiors removed, textures packed, repainted.
 - Crash explosion: "Ground Explosion Animated" by BleachedBroccoli Medvešek, BlenderKit (royalty free). Its simulated smoke and fire is stored as pictures in `fx/crash.webp`.
 - Cliffs, rock slabs, alpine meadow and snow: Marble Cliff 04, Marble Cliff 05, Aerial Rocks 02, Rocky Terrain 02 and Snow Field Aerial, drone scans by [Poly Haven](https://polyhaven.com) (CC0). Prepared by `tools/build_scans.py`.
 - Tarmac: Asphalt 04 by Poly Haven (CC0), through BlenderKit. Runway markings follow ICAO Annex 14 / UK RA 3514 sizes for a 45 m runway.
