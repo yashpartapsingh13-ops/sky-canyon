@@ -2739,10 +2739,13 @@ function steer(D,nose,gmax){
   let push=null;if(off<.62&&ul>.2){_su.divideScalar(ul);const u=_sl.dot(_su);if(u<.22){push=u;_sl.addScaledVector(_su,.22-u)}}
   const G=Math.min(_sl.length(),gmax);_sl.normalize();_su.set(...AC.U);_su.addScaledVector(_sh,-_su.dot(_sh)).normalize();_se.crossVectors(_sh,_su);const er=Math.atan2(_sl.dot(_se),_sl.dot(_su));
   MA.cmd.pc=er*3.6*clamp(G*1.4,0,1);MA.cmd.nc=clamp(G*Math.max(Math.cos(er),-.1),-1.5,gmax);if(push!==null&&Math.abs(er)<.6)MA.cmd.nc=clamp(push,-1.4,gmax);return off}
-const GP={x:0,y:0,rx:0,ry:0,acc:0,brk:0,yaw:0,gun:false,look:false,b:[],on:false,
-  rumble(s,w,ms){if(DEV!=='pad')return;const p=navigator.getGamepads&&[...navigator.getGamepads()].find(q=>q);const a=p&&p.vibrationActuator;if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,s),weakMagnitude:Math.min(1,w)}).catch(()=>{})},
+const GP={x:0,y:0,rx:0,ry:0,acc:0,brk:0,yaw:0,gun:false,look:false,b:[],on:false,blocked:false,
+  /* the connected controllers; [] when the browser has none, or blocks them (a page shown inside another page,
+     such as a preview frame, may not be allowed to read controllers and then throws a SecurityError) */
+  pads(){if(this.blocked||!navigator.getGamepads)return [];try{return [...navigator.getGamepads()]}catch(e){this.blocked=true;return []}},
+  rumble(s,w,ms){if(DEV!=='pad')return;const p=this.pads().find(q=>q);const a=p&&p.vibrationActuator;if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,s),weakMagnitude:Math.min(1,w)}).catch(()=>{})},
   poll(){
-    const p=navigator.getGamepads&&[...navigator.getGamepads()].find(q=>q&&q.connected);if(!p){if(this.on){this.on=false;this.x=this.y=this.rx=this.ry=this.acc=this.brk=this.yaw=0;this.gun=this.look=false}return}
+    const p=this.pads().find(q=>q&&q.connected);if(!p){if(this.on){this.on=false;this.x=this.y=this.rx=this.ry=this.acc=this.brk=this.yaw=0;this.gun=this.look=false}return}
     const dz=v=>Math.abs(v)<.14?0:Math.sign(v)*Math.pow((Math.abs(v)-.14)/.86,1.35),B=i=>!!(p.buttons[i]&&p.buttons[i].value>.4),A=i=>p.buttons[i]?p.buttons[i].value:0,hit=i=>B(i)&&!this.b[i];
     this.on=true;this.x=dz(p.axes[0]||0);this.y=dz(p.axes[1]||0);this.rx=dz(p.axes[2]||0);this.ry=dz(p.axes[3]||0);this.acc=A(7);this.brk=A(6);this.yaw=(B(5)?1:0)-(B(4)?1:0);this.gun=B(0);this.look=B(3);
     if(Math.abs(this.x)+Math.abs(this.y)>.3||p.buttons.some((q,i)=>B(i)))setDev('pad');
