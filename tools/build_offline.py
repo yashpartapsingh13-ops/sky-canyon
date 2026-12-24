@@ -1,47 +1,46 @@
-"""Build a single-file copy of the game that runs by double-clicking it.
+"""Build a single-file copy of the game that runs by double-clicking it, with no internet connection.
 
-It inlines css/style.css, assets/*.js and js/game.js into index.html and embeds the three
-fire textures (fx/*.webp) as data URLs, so nothing has to be loaded from disk.
-The three.js library is still loaded from its CDN, so an internet connection
-is needed while playing.
+Everything is put inside the page: styles, fonts, the three.js library, models, sounds, music, pictures and code.
 
 Usage (from the project folder):
-    python tools/build_offline.py
+    python3 tools/build_offline.py
 Writes: play-offline/Sky canyon.html
 """
 import base64
 import os
+import re
 import sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.join(root, 'play-offline', 'Sky canyon.html')
+rd = lambda *p: open(os.path.join(root, *p), encoding='utf-8').read()
 
-html = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
-css = open(os.path.join(root, 'css', 'style.css'), encoding='utf-8').read()
-js = open(os.path.join(root, 'js', 'game.js'), encoding='utf-8').read()
 
+def url(kind, *p):
+    with open(os.path.join(root, *p), 'rb') as f:
+        return f'data:{kind};base64,' + base64.b64encode(f.read()).decode()
+
+
+html = rd('index.html')
+css = rd('css', 'style.css')
+css = re.sub(r'url\(\.\./fonts/([^)]+)\)', lambda m: f'url({url("font/woff2", "fonts", m[1])})', css)
+css = re.sub(r'url\(\.\./fx/([^)]+)\)', lambda m: f'url({url("image/webp", "fx", m[1])})', css)
 link = '<link rel="stylesheet" href="css/style.css">'
-tag = '<script src="js/game.js"></script>'
-if link not in html or tag not in html:
-    sys.exit('index.html no longer links css/style.css and js/game.js the expected way')
-
-fx = {}
-for name in ('flame', 'boom', 'smoke', 'crash'):
-    with open(os.path.join(root, 'fx', name + '.webp'), 'rb') as f:
-        fx[name] = 'data:image/webp;base64,' + base64.b64encode(f.read()).decode()
-fxjs = '<script>window.FXDATA={' + ','.join(f'{k}:"{v}"' for k, v in fx.items()) + '};</script>\n'
-
+if link not in html or 'url(../' in css:
+    sys.exit('index.html or css/style.css changed in a way this script does not know')
 html = html.replace(link, '<style>\n' + css + '</style>')
-html = html.replace(tag, '<script>\n' + js + '</script>')
-for name in ('f18', 'su57', 'nature', 'range', 'buildings'):
-    a = f'<script src="assets/{name}.js"></script>'
-    if a not in html:
-        sys.exit(f'index.html no longer loads assets/{name}.js')
-    html = html.replace(a, '<script>\n' + open(os.path.join(root, 'assets', name + '.js'), encoding='utf-8').read() + '</script>')
-first = html.index('<script src=')
-html = html[:first] + fxjs + html[first:]
+
+data = '<script>window.FXDATA={' + ','.join(f'{n}:"{url("image/webp", "fx", n + ".webp")}"' for n in ('flame', 'boom', 'smoke', 'crash')) + '};'
+data += 'window.SCMUSIC={' + ','.join(f'{f[:-4]}:"{url("audio/mp4", "music", f)}"' for f in sorted(os.listdir(os.path.join(root, 'music'))) if f.endswith('.m4a')) + '};</script>\n'
+tags = re.findall(r'<script src="([^"]+)"></script>', html)
+for t in tags:
+    if '://' in t:
+        sys.exit('still loads something from the internet: ' + t)
+    html = html.replace(f'<script src="{t}"></script>', '<script>\n' + rd(*t.split('/')).replace('</script', '<\\/script') + '</script>')
+i = html.index('<script>\n')
+html = html[:i] + data + html[i:]
 
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, 'w', encoding='utf-8') as f:
     f.write(html)
-print('wrote', out, f'({len(html) // 1024} KB)')
+print('wrote', out, f'({os.path.getsize(out) // 1024 // 1024} MB, {len(tags)} scripts)')

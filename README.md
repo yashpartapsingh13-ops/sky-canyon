@@ -1,60 +1,64 @@
 # Sky canyon
 
-A 3D fighter-jet game that runs in the browser, built with [three.js](https://threejs.org) (r128).
-Free flight with take-off and landing, dogfights against enemy jets, and an air race through pylons,
-over an open world of mountains, forests, lakes, roads and two airfields.
+A fighter-jet game that runs in the browser, built with [three.js](https://threejs.org) (r128). Fly an F/A-18 with a real flight model over an open
+world of mountains, forests and lakes.
+
+- **Six missions** with radio, checkpoints, cut-scenes and grades: Scramble, The runner, Under the radar, Road block, Night watch, Red Kite
+- **Endless**: waves that keep getting better, bombers every third, an ace every fifth
+- **Air race**: twenty gates against gold, silver, bronze and your own best split times
+- **Free flight**: take off, explore, land at the other airfield
 
 Made with Claude (Anthropic).
 
+![Over the lake](fx/title.webp)
+
 ## Play it
 
-**Easiest:** open `play-offline/Sky canyon.html` in Chrome, Edge, Firefox or Safari (double-click it).
-Everything is inside that one file. It needs an internet connection, because three.js is loaded from a CDN.
+**Easiest:** open `play-offline/Sky canyon.html` in Chrome, Edge, Firefox or Safari (double-click it). Everything is inside that one file; it needs no internet.
+(The file is not in the repository; make it with `python3 tools/build_offline.py`.)
 
-**From the source files:** browsers block WebGL from using image files opened straight from disk, so
-serve the folder with any small web server and open the address it prints:
+**From the source files:** browsers block parts of the game when it is opened straight from disk, so serve the folder and open the address it prints:
 
 ```
 cd sky-canyon
-python -m http.server 8000
-# then open http://localhost:8000
+python3 -m http.server 8000
 ```
-
-The VS Code "Live Server" extension works too. If you open `index.html` directly from disk the game still runs,
-but falls back to the simpler fire effect.
-
-**Put it online:** upload the whole `sky-canyon` folder (or just the offline file, renamed to `index.html`)
-to any static host, such as GitHub Pages or Netlify.
 
 ## Controls
 
-| Action | Keyboard | Touch |
+| Action | Keyboard and mouse | Controller |
 |---|---|---|
-| Pitch and roll | Arrow keys or W A S D | Left stick |
-| Afterburner | Shift | Boost |
-| Throttle up / down (free flight) | E / Q | Throttle slider |
-| Landing gear (free flight) | G | Gear |
-| Brakes / speed brake (free flight) | B or Space | Brake |
-| Gun / missile (dogfight) | Space or F / E | Fire / Missile |
-| Cockpit or chase view | C | Eye button |
-| Fullscreen | K | Fullscreen button |
-| Pause | P | Pause button |
-| Minimap zoom | Click the minimap | Tap the minimap |
+| Steer | Mouse, or W A S D, or arrows | Left stick |
+| Faster, afterburner | Shift | RT |
+| Slower, air and wheel brake | Q | LT |
+| Gun | Space or left click | A |
+| Missile | E or right click | B |
+| Flares | F | X |
+| Next target | Tab | D-pad left |
+| Look at the target | hold V | hold Y |
+| Rudder | Z X | LB RB |
+| Landing gear | G | D-pad down |
+| Cockpit or outside | C | D-pad up |
+| Pause | Esc or P | Start |
 
-Free flight: start on the runway, throttle up, pull up at about 250 km/h, raise the gear with G.
-To land, lower the gear, line up with the runway (the head-up display shows centerline and glide-slope lines)
-and touch down sinking slower than 5 m/s.
+On phones and tablets: drag to steer, buttons for the rest. Let go of Shift or Q and the jet holds the speed it has. Lift off at about 250 km/h.
+To land, lower the gear with G, slow down to about 260 km/h with Q and touch down sinking slower than 5 m/s.
 
 ## Project layout
 
 ```
-index.html            page markup: menus, HUD, buttons; loads three.js, then js/game.js
-css/style.css         all styling (HUD, menus, buttons, phone layouts)
-js/game.js            the whole game (see below)
+index.html            page markup: menus and touch buttons
+css/style.css         the menus, styled after airfield signs
+js/game.js            the game itself (see below)
+js/missions.js        the missions, each a script that reads from top to bottom
+js/audio.js           sound mixing and music
+music/, fonts/, vendor/  music, typefaces, three.js
 assets/f18.js         the player jet: geometry and textures
 assets/su57.js        the enemy jet
 assets/nature.js      trees, boulder and ground textures
 assets/range.js       heights of the mountain range
+assets/units.js       bomber, missile truck, radar truck, supply truck
+assets/sounds.js      recorded sounds
 assets/buildings.js   houses, chapel, barn, airfield buildings, fuel truck and grass
 assets-src/           the downloaded models and materials as they came, with their licences, and the converted pieces (baked/).
                       Not needed to play: leave this folder out when you put the game online
@@ -66,6 +70,7 @@ tools/preview.py      colours a flipbook the way the game does, to check it by e
 tools/blender/        turns the downloads into the files in assets/ (runs in Blender)
 tools/erode.mjs       grows the mountain range: uplift, rivers, hard rock layers and landslides (about 12 seconds)
 tools/safe.sh         runs one heavy job at a time, at low priority, and stops it if memory gets tight
+tools/build_sounds.py cuts the recordings and music into game sounds
 tools/build_offline.py  rebuilds play-offline/Sky canyon.html from the source files
 play-offline/Sky canyon.html  single-file build
 ```
@@ -83,10 +88,11 @@ play-offline/Sky canyon.html  single-file build
 - **World building**: rocks, villages, cars, airfields (runway texture, lights, PAPI), and the open-world
   terrain tiles streamed around the camera with a coarse far ring (`updTiles`, `buildFar`).
 - **The jet**: loads the Blender model and splits it into moving and breakable parts (`buildJet`), landing gear (`GEAR`), afterburner.
-- **Effects**: particle systems, the simulated-fire flipbooks (`makeFB`, `fbEmit`), fire lights, wrecks,
-  tracers, missiles, enemy AI, break-up debris.
+- **Effects**: particle systems, the simulated-fire flipbooks (`makeFB`, `fbEmit`), fire lights, wrecks, tracers, break-up debris.
+- **Combat**: units (`UDEF`, `spawnUnit`), how enemies fly and fight (`airAI`, `turnTo`), missile trucks (`groundAI`), missiles and flares, target lock.
 - **Cockpit**: instrument panel, gauges, attitude ball, radar and weapons screens, head-up display, mirrors.
-- **Game loop**: flight physics (`freePhys` for free flight), landing and take-off, HUD, minimap, input.
+- **Session**: mouse flying (`steer`), controller (`GP`), mission runner (`MS`), opening shots (`CIN`), kill camera (`KC`), start, checkpoints and results.
+- **Display** (`drawOverlay`), **main loop and cameras** (`update`), **menus** (`UI`) and the mission **chart** drawn from the terrain (`CHART`).
 
 ## Making changes
 
@@ -101,6 +107,7 @@ tools/safe.sh $B tools/blender/build_su57.py             # enemy jet   -> assets
 tools/safe.sh $B tools/blender/build_trees.py -- pine    # also: spruce, broadleaf, rock
 tools/safe.sh $B tools/blender/build_ground.py           # ground textures
 python3 tools/blender/pack_nature.py                     # joins trees, rock and ground -> assets/nature.js
+tools/safe.sh $B tools/blender/build_units.py -- ural     # also: radartruck, pantsir, tu22; then: python3 tools/blender/pack_units.py
 tools/safe.sh $B tools/blender/build_cars.py             # traffic, then run pack_buildings.py
 tools/safe.sh $B tools/blender/build_explosion.py -- <vdb folder>   # crash explosion -> fx/crash.webp
 tools/safe.sh $B tools/blender/build_buildings.py        # buildings, truck and grass (add "-- chalet" for just one)
@@ -136,8 +143,13 @@ quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-supe
 
 ## Credits
 
-- three.js r128 (MIT licence), loaded from cdnjs and jsDelivr.
-- Saira Semi Condensed font (SIL Open Font Licence), loaded from Google Fonts.
+- three.js r128 (MIT licence), in `vendor/`.
+- Fonts: Sofia Sans Condensed and Extra Condensed by Lettersoup, B612 and B612 Mono made for Airbus cockpits (all SIL Open Font Licence).
+- Music by [Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), shortened: "Americana", "Oppressive Gloom", "Five Armies", "The Descent", "Black Vortex", "Full On", "Discovery Hit".
+- Sounds: recordings from [freesound.org](https://freesound.org), all CC0, cut by `tools/build_sounds.py`: [162445](https://freesound.org/s/162445/), [883850](https://freesound.org/s/883850/), [104883](https://freesound.org/s/104883/), [829068](https://freesound.org/s/829068/), [611449](https://freesound.org/s/611449/), [621817](https://freesound.org/s/621817/), [151858](https://freesound.org/s/151858/), [135495](https://freesound.org/s/135495/), [135496](https://freesound.org/s/135496/), [324370](https://freesound.org/s/324370/), [751345](https://freesound.org/s/751345/), [618489](https://freesound.org/s/618489/), [250200](https://freesound.org/s/250200/), [784660](https://freesound.org/s/784660/), [703247](https://freesound.org/s/703247/), [182050](https://freesound.org/s/182050/), [267893](https://freesound.org/s/267893/), [351371](https://freesound.org/s/351371/), [116645](https://freesound.org/s/116645/), [30932](https://freesound.org/s/30932/), [760245](https://freesound.org/s/760245/), [47646](https://freesound.org/s/47646/), [569666](https://freesound.org/s/569666/), [457037](https://freesound.org/s/457037/).
+- Bomber: ["Tu-22M3"](https://sketchfab.com/3d-models/da59874e999a41f4a73da4c0bc5d1f43) by [shermannwolf](https://sketchfab.com/shermannwolf). Missile truck: ["Pantsir-S1"](https://sketchfab.com/3d-models/3cb67b0bae10418190e7ce32142231e4) by [SanderWolf_](https://sketchfab.com/SanderWolf_).
+  Radar: ["Renault TRM Radar Truck"](https://sketchfab.com/3d-models/1ad95e5724624a3bba7d36a686817efc) by [MirzaArrafiERV_45](https://sketchfab.com/MirzaArrafiERV_45). Supply truck: ["Ural 4320"](https://sketchfab.com/3d-models/f953c51a5dbc4a15949f4dcc0905c4e8) by [davidbroutian](https://sketchfab.com/davidbroutian).
+  All CC BY 4.0. Changed: simplified, interiors removed, textures packed into one, shading baked.
 - Jet: this work is based on ["Boeing F/A-18E/F "Super Hornet""](https://sketchfab.com/3d-models/boeing-fa-18ef-super-hornet-f71e9fea01e24fea9b1b380161d21d38)
   by [andertan](https://sketchfab.com/andertan), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
   Changed: lettering corrected, split into parts, textures packed into one, shading baked.
@@ -163,4 +175,4 @@ quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-supe
 - Cliffs, rock slabs, alpine meadow and snow: Marble Cliff 04, Marble Cliff 05, Aerial Rocks 02, Rocky Terrain 02 and Snow Field Aerial, drone scans by [Poly Haven](https://polyhaven.com) (CC0). Prepared by `tools/build_scans.py`.
 - Tarmac: Asphalt 04 by Poly Haven (CC0), through BlenderKit. Runway markings follow ICAO Annex 14 / UK RA 3514 sizes for a 45 m runway.
 - Ground materials from BlenderKit: Cliff Side, Aerial Grass Rock and Forest Floor by Poly Haven (CC0); Rugged Stone Rubble and Soil by Haseeb Ahmed (royalty free).
-- Everything else (terrain shape, other textures and models, sounds, fire) is generated by the code in this folder.
+- Everything else (terrain shape, other textures and models, warning tones, fire) is generated by the code in this folder.

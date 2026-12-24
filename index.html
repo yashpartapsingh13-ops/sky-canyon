@@ -4,81 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sky canyon</title>
-<meta name="claude:search" content="A realistic open-world fighter jet game and flight simulator in the browser. Free flight with no time limit: take off from a runway, raise and lower the landing gear, fly anywhere over Dolomite-style mountains, forests, lakes and roads, and land at a second airfield with runway lights, PAPI and an ILS guide. Also dogfight enemy jets with a gun and missiles, or race through pylons. Fire, explosions and smoke come from a fluid simulation; shot-down planes burn and break apart. A rotating minimap shows terrain, lakes, roads and runways. Cockpit with canopy frame, live mirrors, analog instruments, radar and head-up display.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Sky canyon: a fighter jet game in the browser. Six missions over Dolomite-style mountains, an endless mode, an air race and free flight, with a real F/A-18 flight model, enemy pilots that fight back, missile trucks, bombers, radio, music and real recorded sound. Mouse, keyboard, controller and touch.">
 <link rel="stylesheet" href="css/style.css"></head>
-<body>
+<body data-dev="kb">
 <canvas id="c" aria-label="Game view"></canvas>
-<canvas id="ov" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
-<div id="load"><b>Sky canyon</b><span id="loadmsg">Loading the 3D engine…</span></div>
-
-<div id="hud">
-  <div id="tl" class="glass"><span class="lab">Score</span><span id="score">0</span></div>
-  <div id="tc"><span id="time">20.0</span><span id="gateinfo">Next gate</span><span id="pop"></span></div>
-  <div id="tr"><button class="mini ic" id="viewbtn" title="Cockpit view" aria-label="Cockpit view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="mini ic" id="pausebtn" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="mini ic" id="fsbtn" title="Fullscreen" aria-label="Fullscreen"><svg class="fsin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fsout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button class="mini ic" id="mute" title="Sound on" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button></div>
-  <div id="bl" class="glass"><div id="spd">0<small>km/h</small></div><span class="lab" id="alt">Altitude 0 m</span><span class="lab" id="wpn" style="margin-top:4px;color:#fff">Hull 100% · Gun 800 · Missiles 4</span></div>
-  <div id="br" class="glass"><span class="lab">Afterburner</span><div id="bbar"><i id="bfill"></i></div></div>
-  <div id="simdata"></div><canvas id="mmap" aria-label="Minimap, click to zoom"></canvas><canvas id="radar" width="440" height="300"></canvas><div id="fuelw"><div id="fuelb"><i id="fuelf"></i></div><span>FUEL</span></div>
-  <div id="warn"></div>
-  <div id="arrow"></div>
-</div>
-<div id="pad"><div id="stick"><i></i></div><button id="boost">Boost</button><button id="firebtn">Fire</button><button id="misbtn">Missile</button><button id="gearbtn">Gear</button><button id="brkbtn">Brake</button><div id="thrw"><span id="thrl">0%</span><div id="thrt"><i id="thrf"></i><b id="thrk"></b></div><span>THROTTLE</span></div></div>
+<canvas id="ov" aria-hidden="true"></canvas>
+<canvas id="mmap" aria-label="Map, click to zoom"></canvas>
+<div id="pad"><div id="stick"><i></i></div><button id="boost">Speed</button><button id="brkbtn">Brake</button><button id="firebtn">Gun</button><button id="misbtn">Missile</button><button id="flrbtn">Flares</button><button id="gearbtn">Gear</button><button id="pausebtn" class="tp">II</button><button id="viewbtn" class="tp">View</button></div>
+<div id="load"><b id="loadT">Sky<br>Canyon</b><span id="loadmsg">Starting the engines</span></div>
 
 <section id="menu" class="screen" hidden>
-  <div class="card">
-    <h1>Sky canyon</h1>
-    <p>Free flight: take off from the runway, fly anywhere with no time limit and land at the other airfield. Dogfight: hunt enemy jets with your cannon and missiles before the clock runs out. Air race: fly low between the red pylons down the river valley.</p>
-    <div class="opt"><span class="lab">Mission</span><div class="seg" id="modeseg"><button data-v="free">Free flight</button><button data-v="dogfight">Dogfight</button><button data-v="race">Air race</button></div></div>
-    <div class="opt"><span class="lab">Light</span><div class="seg" id="todseg"><button data-v="golden">Golden hour</button><button data-v="morning">Morning</button><button data-v="midday">Midday</button><button data-v="night">Night</button></div></div>
-    <div class="opt"><span class="lab">Graphics</span><div class="seg" id="qseg"><button data-v="ultra">Ultra</button><button data-v="high">High</button><button data-v="fast">Fast</button></div><span class="lab" id="perf" hidden style="color:#ffb3d1;margin-top:6px">This device looks slow at this setting. Try a lower one for smoother flying.</span></div>
-    <div class="opt"><span class="lab">Flying</span><div class="seg" id="flyseg"><button data-v="real">Real jet</button><button data-v="easy">Easy</button></div></div>
-    <div class="opt"><span class="lab">Pitch</span><div class="seg" id="invseg"><button data-v="0">Up arrow climbs</button><button data-v="1">Inverted</button></div></div>
-    <div class="keys" id="keyshelp"><b>Real jet</b> left and right roll the jet and it stays banked, pull the nose up to turn hard, full rolls and loops work · <b>Easy</b> left and right turn, let go to level out · <b>Roll or turn</b> left and right arrows or A and D · <b>Pull up and push down</b> up and down arrows or W and S · <b>Rudder</b> Z and X · <b>Air brake</b> B · <b>Cannon</b> hold Space or F · <b>Missile</b> E (wait for the lock tone) · <b>Afterburner</b> Shift · <b>Cockpit view</b> C · <b>Fullscreen</b> K · <b>Pause</b> P<br><b>Free flight</b> throttle E and Q (or the slider) · <b>Gear</b> G · <b>Brakes</b> B or Space · full throttle, lift the nose at 250 km/h, land with the gear down at about 260 km/h and below 5 m/s sink</div>
-    <button id="play" class="go">Start race</button>
-    <button id="fsmenu" class="go2 fsb">Fullscreen</button>
-    <p class="best" id="fsnote" hidden></p>
-    <p class="best">Best score: <b id="bestm">0</b></p>
+  <h1>Sky<br>Canyon</h1>
+  <div class="list">
+    <button class="f item" id="mgo" data-d="">Continue</button>
+    <button class="f item" id="mmis" data-d="Six missions, from the first scramble to the last duel over Lago Nord.">Missions</button>
+    <button class="f item" id="mend" data-d="Wave after wave. Every third brings bombers, every fifth an ace.">Endless</button>
+    <button class="f item" id="mrace" data-d="Twenty gates down the river, against the clock and your own best time.">Air race</button>
+    <button class="f item" id="mfree" data-d="No enemies and no clock. Take off, look around, land at the other field.">Free flight</button>
+    <button class="f item" id="mset" data-d="Difficulty, mouse flying, graphics, sound.">Settings</button>
+    <button class="f item" id="mkey" data-d="Every key, and the controller layout.">Controls</button>
+    <button class="f item" id="mcre" data-d="The people whose work is in here.">Credits</button>
   </div>
-</section>
-<section id="pause" class="screen" hidden>
-  <div class="card">
-    <h2>Paused</h2>
-    <p>The clock is stopped.</p>
-    <button id="resume" class="go">Resume</button>
-    <button id="mute2" class="go2">Sound on</button>
-    <button id="fspause" class="go2 fsb">Fullscreen</button>
-    <button id="quit" class="go2">Back to menu</button>
-  </div>
-</section>
-<section id="over" class="screen" hidden>
-  <div class="card">
-    <h2 id="overT">Time's up</h2>
-    <div class="stats">
-      <div><b id="oScore">0</b><span>Score</span></div>
-      <div><b id="oGates">0</b><span id="oGatesL">Kills</span></div>
-      <div><b id="oTop">0</b><span>Top km/h</span></div>
-    </div>
-    <button id="again" class="go">Race again</button>
-    <button id="tomenu" class="go2">Menu</button>
-    <p class="best" id="oBest"></p>
-  </div>
+  <p id="mdesc"></p>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Water.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<section id="missions" class="screen plate" hidden>
+  <div class="col"><h2><span class="here">Missions</span></h2><div id="mlist"></div><div class="foot"><button class="f lnk" data-back>Back</button></div></div>
+  <div class="col" id="brief"><h3 id="bT"></h3><p class="when" id="bW"></p><p id="bP"></p><ul id="bG"></ul><button class="f go" id="bGo">Fly mission</button></div>
+  <canvas id="chart"></canvas>
+</section>
+
+<section id="setup" class="screen panel" hidden>
+  <h2><span class="here" id="suT">Free flight</span></h2>
+  <div class="rows"><button class="f set" data-set="tod">Time of day<b></b></button></div>
+  <p id="suD" style="margin:3vh 0 3.4vh;max-width:32em"></p>
+  <button class="f go" id="suGo">Take off</button><button class="f lnk" data-back style="margin-top:3vh">Back</button>
+</section>
+
+<section id="settings" class="screen panel" hidden>
+  <h2><span class="here">Settings</span></h2>
+  <div class="rows">
+    <button class="f set" data-set="diff" data-d="Cadet: slow, forgiving enemies. Pilot: a fair fight. Ace: they lead their shots, work together and hit hard.">Difficulty<b></b></button>
+    <button class="f set" data-set="mouse" data-d="The jet flies towards where you point. Keys still work and take over whenever you use them.">Fly with the mouse<b></b></button>
+    <button class="f set" data-set="sens" data-d="How far the aim point moves with the mouse.">Mouse speed<b></b></button>
+    <button class="f set" data-set="fly" data-d="Real jet: you roll and pull, and the bank stays where you leave it. Easy: left and right turn, let go and it levels out. For keys and controller.">Keyboard and stick<b></b></button>
+    <button class="f set" data-set="inv" data-d="Whether W, up and pushing forward climb or dive.">Up means<b></b></button>
+    <button class="f set" data-set="view" data-d="You can change it in flight with C.">View<b></b></button>
+    <button class="f set" data-set="q" data-d="Ultra has volumetric clouds and the full forest. The game lowers sharpness by itself to stay smooth.">Graphics<b></b></button>
+    <button class="f set" data-set="music" data-d="">Music<b></b></button>
+    <button class="f set" data-set="sfx" data-d="">Sound<b></b></button>
+    <button class="f set" data-set="fs" data-d="">Full screen<b></b></button>
+  </div>
+  <p id="sdesc"></p><button class="f lnk" data-back>Back</button>
+</section>
+
+<section id="controls" class="screen panel" hidden>
+  <h2><span class="here">Controls</span></h2>
+  <div class="keys" id="ktab"></div>
+  <button class="f lnk" data-back style="margin-top:3.4vh">Back</button>
+</section>
+
+<section id="credits" class="screen panel" hidden>
+  <h2><span class="here">Credits</span></h2>
+  <div class="cre">
+    <h3>Aircraft and vehicles</h3><p>F/A-18E/F and Su-57 by andertan, Tu-22M3 by shermannwolf, Pantsir-S1 by SanderWolf_, Ural 4320 by davidbroutian, radar truck by MirzaArrafiERV_45, cars by Daniel Zhabotinsky and Henry VIII</p>
+    <h3>Places and nature</h3><p>Gerhald, donnichols, andrewriddle, abass20, ElectricLeo, simonthedigger, KloWorks, Kyb3r Project, K1TT3N, evolveduk, SCADL &amp; Co, NOT_Lonely, LOLIPOP, Haseeb Ahmed, BleachedBroccoli Medvešek, Poly Haven</p>
+    <h3>Music</h3><p>“Americana”, “Oppressive Gloom”, “Five Armies”, “The Descent”, “Black Vortex”, “Full On” and “Discovery Hit” by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0, shortened</p>
+    <h3>Sound</h3><p>Field recordings shared on freesound.org under CC0</p>
+    <h3>Licences</h3><p>Models from Sketchfab are licensed under Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0) and were simplified and repainted. Links to every one are in the README.</p>
+  </div>
+  <button class="f lnk" data-back style="margin-top:2.4vh">Back</button>
+</section>
+
+<section id="pause" class="screen panel" hidden>
+  <h2>Paused</h2><p id="pauseO"></p>
+  <div class="list"><button class="f item" id="resume">Continue</button><button class="f item" id="prest">Start again</button><button class="f item" id="pset">Settings</button><button class="f item" id="pkey">Controls</button><button class="f item" id="quit">Leave to menu</button></div>
+</section>
+
+<section id="over" class="screen panel" hidden>
+  <div class="top"><h2 id="overT"></h2><span id="oMark" hidden></span></div>
+  <p id="overS"></p><div id="oRows"></div>
+  <div class="list"><button class="f item" id="next">Next</button><button class="f item" id="again">Try again</button><button class="f item" id="tomenu">Back to menu</button></div>
+</section>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/Water.js"></script>
+<script src="vendor/CopyShader.js"></script>
+<script src="vendor/LuminosityHighPassShader.js"></script>
+<script src="vendor/EffectComposer.js"></script>
+<script src="vendor/RenderPass.js"></script>
+<script src="vendor/ShaderPass.js"></script>
+<script src="vendor/UnrealBloomPass.js"></script>
 <script src="assets/f18.js"></script>
 <script src="assets/su57.js"></script>
 <script src="assets/nature.js"></script>
 <script src="assets/range.js"></script>
 <script src="assets/buildings.js"></script>
+<script src="assets/units.js"></script>
+<script src="assets/sounds.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/missions.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
