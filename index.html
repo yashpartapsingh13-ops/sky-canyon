@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sky canyon</title>
-<meta name="claude:search" content="Sky canyon: a fighter jet game in the browser. Six missions over Dolomite-style mountains, an endless mode, an air race and free flight, with a real F/A-18 flight model, enemy pilots that fight back, missile trucks, bombers, radio, music and real recorded sound. Mouse, keyboard, controller and touch.">
+<meta name="claude:search" content="Sky canyon: a fighter jet game in the browser. Thirteen missions over Dolomite-style mountains, an endless mode, an air race and free flight, with a real F/A-18 flight model, enemy pilots that fight back, missile trucks, bombers, radio, music and real recorded sound. Mouse, keyboard, controller and touch.">
 <link rel="stylesheet" href="css/style.css"></head>
 <body data-dev="kb">
 <canvas id="c" aria-label="Game view"></canvas>
 <canvas id="ov" aria-hidden="true"></canvas>
 <canvas id="mmap" aria-label="Map, click to zoom"></canvas>
-<div id="pad"><div id="stick"><i></i></div><button id="boost">Speed</button><button id="brkbtn">Brake</button><button id="firebtn">Gun</button><button id="misbtn">Missile</button><button id="wpnbtn">Quad</button><button id="flrbtn">Flares</button><button id="gearbtn">Gear</button><button id="pausebtn" class="tp">II</button><button id="viewbtn" class="tp">View</button></div>
+<div id="pad"><div id="stick"><i></i></div><button id="boost">Speed</button><button id="brkbtn">Brake</button><button id="firebtn">Gun</button><button id="misbtn">Missile</button><button id="wpnbtn">Quad</button><button id="ejbtn">Eject</button><button id="extbtn">Fire!</button><button id="sqbtn">Squad</button><button id="flrbtn">Flares</button><button id="gearbtn">Gear</button><button id="pausebtn" class="tp">II</button><button id="viewbtn" class="tp">View</button></div>
 <div id="load"><b id="loadT">Sky<br>Canyon</b><span id="loadmsg">Starting the engines</span></div>
 
 <section id="menu" class="screen" hidden>
   <h1>Sky<br>Canyon</h1>
   <div class="list">
     <button class="f item" id="mgo" data-d="">Continue</button>
-    <button class="f item" id="mmis" data-d="Eight missions, from the first scramble to the last duel over Lago Nord.">Missions</button>
+    <button class="f item" id="mmis" data-d="Thirteen missions, from a flying lesson to the last duel over Lago Nord.">Missions</button>
     <button class="f item" id="mend" data-d="Wave after wave. Every third brings bombers, every fifth an ace.">Endless</button>
     <button class="f item" id="mrace" data-d="Twenty gates down the river, against the clock and your own best time.">Air race</button>
     <button class="f item" id="mfree" data-d="No enemies and no clock. Take off, look around, land at the other field.">Free flight</button>
@@ -77,7 +77,7 @@
 <section id="credits" class="screen panel" hidden>
   <h2><span class="here">Credits</span></h2>
   <div class="cre">
-    <h3>Aircraft and vehicles</h3><p>F/A-18E/F and Su-57 by andertan, Tu-22M3 by shermannwolf, Pantsir-S1 by SanderWolf_, Ural 4320 by davidbroutian, radar truck by MirzaArrafiERV_45, cars by Daniel Zhabotinsky and Henry VIII. People made with MPFB (MakeHuman), pilot’s suit and helmet by SoftNote, deck helmets by waelXcm. Cockpit after a NASA drawing of the F/A-18</p>
+    <h3>Aircraft and vehicles</h3><p>F/A-18E/F and Su-57 by andertan, Tu-22M3 by shermannwolf, Pantsir-S1 by SanderWolf_, Ural 4320 by davidbroutian, radar truck by MirzaArrafiERV_45, cars by Daniel Zhabotinsky and Henry VIII. People made with MPFB (MakeHuman), pilot’s suit and helmet by SoftNote, deck helmets by waelXcm. Seahawk helicopter by MirzaArrafiERV_45, parachute by amaraklov, ejection seat by k.botond431. Cockpit after a NASA drawing of the F/A-18</p>
     <h3>Places and nature</h3><p>Gerhald, donnichols, andrewriddle, abass20, ElectricLeo, simonthedigger, KloWorks, Kyb3r Project, K1TT3N, evolveduk, SCADL &amp; Co, NOT_Lonely, LOLIPOP, Haseeb Ahmed, BleachedBroccoli Medvešek, Poly Haven</p>
     <h3>Music</h3><p>“Americana”, “Oppressive Gloom”, “Five Armies”, “The Descent”, “Black Vortex”, “Full On” and “Discovery Hit” by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0, shortened</p>
     <h3>Sound</h3><p>Field recordings shared on freesound.org under CC0. Radio voices generated with ElevenLabs</p>
@@ -113,6 +113,7 @@
 <script src="assets/units.js"></script>
 <script src="assets/cockpit.js"></script>
 <script src="assets/people.js"></script>
+<script src="assets/rescue.js"></script>
 <script src="assets/sounds.js"></script>
 <script src="assets/voices.js"></script>
 <script src="js/audio.js"></script>

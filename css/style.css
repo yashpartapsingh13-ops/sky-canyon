@@ -67,8 +67,8 @@ h1,h2,h3,p,ul,ol{margin:0;padding:0;list-style:none;font-weight:inherit}
 .set b::before,.set b::after{opacity:.55;font-weight:400}
 .set.cur{background:var(--sign);color:var(--ink)}
 #sdesc{margin-top:2vh;min-height:3em;max-width:36em;color:var(--dim)}
-.keys{margin-top:4vh;display:grid;grid-template-columns:auto auto auto;gap:0 34px;font-size:clamp(16px,2.5vh,20px)}
-.keys>*{padding:clamp(3px,.75vh,7px) 0;border-top:1px solid rgba(255,255,255,.14)}
+.keys{margin-top:2.2vh;display:grid;grid-template-columns:auto auto auto;gap:0 34px;font-size:clamp(13px,2.05vh,19px);line-height:1.2}
+.keys>*{padding:clamp(1px,.36vh,6px) 0;border-top:1px solid rgba(255,255,255,.14)}
 .keys .h{color:var(--dim);border-top:0}
 kbd{font:700 .88em/1 var(--txt);background:var(--paper);color:var(--ink);padding:.2em .5em .26em;margin-right:5px;display:inline-block}
 
@@ -109,6 +109,7 @@ body.playing[data-dev="touch"] #pad{display:block}
 #pad .tp{width:48px;height:48px;top:max(12px,env(safe-area-inset-top));font-size:14px}
 #boost{right:20px;bottom:24px}#firebtn{right:108px;bottom:24px}#misbtn{right:20px;bottom:112px}#flrbtn{right:108px;bottom:112px}#brkbtn{right:196px;bottom:24px}#gearbtn{right:196px;bottom:112px}#wpnbtn{right:20px;bottom:200px}
 #pausebtn{right:16px}#viewbtn{right:74px}
+#ejbtn,#extbtn{display:none!important}#ejbtn.on,#extbtn.on{display:block!important;background:rgba(196,40,20,.75)}#ejbtn{right:284px;bottom:112px}#extbtn{right:196px;bottom:200px}#sqbtn{right:108px;bottom:200px;display:none!important}#sqbtn.on{display:block!important}
 body:not(.dfm) #firebtn,body:not(.dfm) #misbtn,body:not(.dfm) #flrbtn,body:not(.dfm) #wpnbtn,body:not(.frm) #gearbtn{display:none}
 #stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(244,243,236,.5);display:none}
 #stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(244,243,236,.8)}

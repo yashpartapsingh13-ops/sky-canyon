@@ -2,13 +2,79 @@
    A scene is a list of shots: d seconds long, cast = who is where and what they do, cam = one camera, ap = how strongly the lens blurs what is
    not in focus, slow = speed of time, say = radio lines, cap = place and time, title = the name of the mission. See FILM in js/game.js. */
 (()=>{
-const S='Stella',R='Rook',T='Tower',KITE='Red Kite',PI=Math.PI,ez=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
+const S='Stella',R='Rook',T='Tower',KITE='Red Kite',W='Wren',M2='Moose',A6='Angel Six',PI=Math.PI,ez=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
 const EYE=[0,.89,-3.92];
 /* close-up of the pilot. yaw: where he looks, first and then */
 const face=(F,me,o)=>Object.assign({d:2.4,pit:true,cast:{me},ap:.011,focus:.72,hh:.16,cam:F.k.pit(o.p||[.27,1.0,-4.63],o.l||[.0,.875,-3.95],{p2:o.p2||[.22,.985,-4.60],f:o.f||[40,37],e:'lin'}),act:(f,u)=>f.head((o.y0||0)+((o.y1||0)-(o.y0||0))*ez((u-.25)/.4),(o.x0||0)+((o.x1||0)-(o.x0||0))*ez((u-.45)/.3))},o.s||{});
 /* the last shot of an opening: from in front of the jet to behind it, with the title */
-const hand=(F,name,n,o={})=>{const g=F.now().on,d=o.d||4.6;return {d,cast:{me:F.home(d,o.me)},cam:F.k.hand(o.p||(g?[15,7.5,-1.3]:[19,10,1.2]),o.l||[0,0,.3],{p2:o.p2||(g?[12.5,6,-1.0]:[15,9,2.0]),g,t:o.t||.42,sw:o.sw,f:g?40:44}),title:{t:name,b:'Mission '+n,d:3.3},hh:.12,say:o.say,on:[[.15,f=>{f.snd('boomfar',{g:.55,cut:420,ui:1});f.snd('thun3',{g:.25,cut:300,ui:1})}]].concat(o.on||[])}};
+const hand=(F,name,n,o={})=>{const g=F.now().on,d=o.d||4.6;return {d,cast:{me:F.home(d,o.me)},cam:F.k.hand(o.p||(g?[15,7.5,-1.3]:[19,10,1.2]),o.l||[0,0,.3],{p2:o.p2||(g?[12.5,6,-1.0]:[15,9,2.0]),g,t:o.t||.42,sw:o.sw,f:g?40:44}),title:{t:name,b:'Mission '+(window.SCMissions.findIndex(m=>m.name===name)+1||n),d:3.3},hh:.12,say:o.say,on:[[.15,f=>{f.snd('boomfar',{g:.55,cut:420,ui:1});f.snd('thun3',{g:.25,cut:300,ui:1})}]].concat(o.on||[])}};
 const X={};
+
+/* ================================================================ First flight */
+X.training={
+ open(F){const k=F.k,q=F.now(),y={x:q.x-9,z:q.z-17};
+  return [
+  {d:4.8,cap:['Valle Alta air base','08:30'],mus:'low',ap:.010,focus:(f,u,t)=>t<1.5?'g':'me',pull:3,cast:{me:F.home(0,{thr:.3}),g:['green',{x:q.x+8.5,z:q.z-12,psi:PI+.4}],y:['yellow',{x:y.x,z:y.z,psi:PI-.35}]},cam:k.lev('me',[21,11.5,-1.0],[4,3.4,-.5],{p2:[23.5,10.0,-.7],f:[36,33],e:'lin'}),say:[[.7,R,'Morning, One. New jet, same sky. I\u2019ll talk you through it.']]},
+  face(F,F.home(0,{thr:.3}),{y0:-.45,y1:.10,s:{d:2.3}}),
+  hand(F,'First flight',1,{me:{thr:.6}})]},
+ end(F){const k=F.k,q=F.now(),x=q.x,z=q.z,y=Math.max(q.y,F.G(x,z)+800),sp=Math.atan2(F.sun.x,-F.sun.z),J=(a,b,c)=>['f18',{x:x+a*Math.cos(sp)-c*Math.sin(sp),y:y+b,z:z+a*Math.sin(sp)+c*Math.cos(sp),psi:sp,v:205,pt:0}];
+  return [
+  {d:5.0,mus:'win',cast:{me:{x,y,z,psi:sp,v:205,gam:0},a:J(26,-1,22),b:J(-26,-1,24),c:J(54,-2,46)},ap:.003,focus:'me',cam:k.lev('me',[36,-26,13],[-10,8,-2],{p2:[24,-40,16],f:[44,40],e:'lin'}),say:[[.5,W,'One flies better than you do, Rook.'],[2.7,R,'One had a good teacher.']]},
+  {d:3.4,cast:{me:{x,y,z:z-800,psi:sp,v:205,rr:0,gam:.02,pt:1.1,pk:1.2,n:3.4},a:['f18',{x:x+26*Math.cos(sp)-22*Math.sin(sp),y:y-1,z:z-800+26*Math.sin(sp)+22*Math.cos(sp),psi:sp,v:205,pt:1.1,pk:.9,n:3.2}]},cam:k.lev('me',[-38,-4,7],[14,0,0],{f:[48,42],e:'lin'}),out:.8}]}};
+
+/* ================================================================ Four against eight */
+X.sweep={
+ open(F){const k=F.k,q=F.now(),J=(a,b,c)=>['f18',{x:q.x+a,y:q.y+b+500,z:q.z+c-300,psi:0,v:215,con:.8}],E=(a,b,c)=>['su57',{x:q.x-900+a,y:q.y+900+b,z:q.z-5200+c,psi:PI,v:215,con:1}];
+  return [
+  {d:4.6,cap:['Central valley','13:08'],mus:'low',sky:1,cast:{me:{x:q.x,y:q.y+500,z:q.z-300,psi:0,v:215,con:.8},a:J(34,-1,26),b:J(-34,-1,28),c:J(66,-3,54)},ap:.002,focus:'me',cam:k.lev('me',[46,-30,9],[-16,10,-1],{p2:[28,-48,13],f:[42,38],e:'lin'}),say:[[.5,S,'Eight contacts, high over the central valley. They\u2019re looking for you.']]},
+  {d:3.7,mus:'strike',sky:1,cast:Object.fromEntries([0,1,2,3,4,5,6,7].map(i=>['e'+i,E((i%4)*62-93+(i>3?28:0),(i>3?26:0)-(i%4)*5,(i>3?-140:0)-Math.abs(i%4-1.5)*44)])),cam:k.lev('e1',[150,-42,-18],[-40,20,4],{p2:[104,-34,-13],f:[36,40],e:'lin'}),say:[[.4,W,'Eight against four. That\u2019s hardly fair on them.']]},
+  hand(F,'Four against eight',5,{})]},
+ end(F){const k=F.k,q=F.now(),x=q.x,z=q.z,y=Math.max(q.y,F.G(x,z)+900),h=Math.atan2(F.sun.x,-F.sun.z)+.5,J=(a,b,c,pt)=>['f18',{x:x+a*Math.cos(h)-c*Math.sin(h),y:y+b,z:z+a*Math.sin(h)+c*Math.cos(h),psi:h,v:210,pt:0,pk:1.6,n:1}],br=(f,n,p)=>{const a=f.get(n);a.pt=p;a.n=5;a.pk=3;a.gt=.35};
+  return [
+  {d:5.2,mus:'win',cast:{me:{x,y,z,psi:h,v:210,pt:0},a:J(24,-1,20),b:J(-24,-1,22),c:J(48,-2,42)},cam:k.lev('me',[86,-9,-9],[0,6,2],{p2:[70,-7,-12],f:[34,40],e:'lin'}),on:[[2.0,f=>br(f,'b',-1.25)],[2.6,f=>br(f,'a',1.25)],[3.1,f=>br(f,'c',1.25)],[3.6,f=>{const m=f.lead;m.gt=.9;m.n=5;m.ab=1}]],say:[[.5,S,'The sky is empty. I\u2019ve never seen it so empty.']]},
+  {d:3.2,cast:{me:{x,y:y+300,z,psi:h,gam:.55,v:205,rr:2.2,tr:0,n:1.4,ab:1}},cam:k.lev('me',[-20,8,-6],[4,0,2],{p2:[-26,5,-9],f:[40,38],e:'lin'}),out:.7}]}};
+
+/* ================================================================ Nobody left behind */
+X.limp={
+ open(F){const k=F.k,q=F.now(),c=[q.x+500,q.y+60,q.z+1000];
+  return [
+  {d:5.4,cap:['South of Lago Nord','18:33'],mus:'low',ap:.004,focus:'m',cast:{m:['f18',{x:c[0],y:c[1],z:c[2],psi:q.psi,v:125,smoke:1.1,phi:.09,pt:-.07,pk:.5}]},cam:k.lev('m',[13,15,1.6],[-1,0,.2],{p2:[4,17,3.2],f:[42,38],e:'lin'}),say:[[.4,M2,'One, I\u2019ve lost an engine and most of my sense of humour. I can\u2019t outrun anybody.']]},
+  {d:2.8,mus:'strike',lag:6,cast:{a:['su57',{psi:q.psi+.1,v:240,gam:-.10,pass:[c[0]-500,c[1]+500,c[2]-1400,1.3],pt:.5,pk:.8,n:2}],b:['su57',{psi:q.psi+.1,v:240,gam:-.10,pass:[c[0]-455,c[1]+520,c[2]-1450,1.6],pt:.5,pk:.8,n:2}]},free:1,cam:k.trip([c[0]-490,c[1]+514,c[2]-1370],'a',{f:[30,50]})},
+  hand(F,'Nobody left behind',8)]},
+ end(F){const k=F.k,z=-1500,y=F.G(2400,z);
+  return [
+  {d:5.0,mus:'win',lag:7,fade:2.2,ap:.004,focus:'m',cast:{m:['f18',{psi:PI,v:82,gam:-.045,pass:[2400,y+26,z,2.6],smoke:1,phi:.05,pt:-.05,pk:.6,aoa:7}],me:{psi:PI,v:92,gam:-.03,pass:[2444,y+58,z-90,2.6],aoa:6,gear:0}},cam:k.trip([2372,y+2.0,z+44],'m',{f:[24,46]}),say:[[.5,M2,'I owe you one, One. I\u2019ll owe you two if the gear comes down.']]},
+  {d:3.6,ap:.012,focus:(f,u,t)=>t<1.4?'r':'me',pull:3,cast:{me:{x:2400,z:-900,psi:PI,ground:true,gear:1,v:6,thr:.25},r:['red',{x:2408.5,z:-872,psi:-1.0,m:0}],g:['green',{x:2391,z:-868,psi:.8}]},cam:k.trip([2411.6,F.H(2412,-867)+1.5,-868.0],null,{l:[2403,F.H(2400,-885)+1.8,-885],l2:[2403,F.H(2400,-885)+1.8,-882],f:[34,31],e:'lin'}),on:[[.5,f=>{f.get('r').mr=2.2}]],out:.8}]}};
+
+/* ================================================================ Angel Six */
+X.rescue={
+ open(F){const k=F.k,[x0,z0,h,s]=F.spot(-11800,{r:900}),X=z=>F.roadX(z);
+  return [
+  {d:4.0,cap:['Northern valley','13:22'],mus:'low',pre2:[x0,z0],ap:.003,focus:'c',cast:{c:['chuter',{x:x0+30,y:h+120,z:z0-60,psi:1.2,v:6.5,gam:-1.45}]},cam:k.lev('c',[7,8.5,-1.6],[0,0,2.6],{p2:[14,10,-3.4],f:[56,46],e:'lin'})},
+  {d:4.6,ap:.011,focus:(f,u,t)=>t<2.6?'p':'a',pull:2.4,nocars:1,cast:{p:['guard',{x:x0,z:z0,psi:-.35*s}],a:['ural',{x:0,z:z0-150,psi:PI,v:13,road:{},dust:1,near:1}],b:['ural',{x:0,z:z0-186,psi:PI,v:13,road:{},dust:1,near:1}]},cam:k.trip([x0+2.2*s,h+1.6,z0+4.6],null,{l:[x0-2.5*s,h+1.4,z0-8],l2:[X(z0-60),h+1.4,z0-60],f:[42,34],e:'lin'}),say:[[.4,R,'One, it\u2019s Rook. I\u2019m down, I\u2019m fine, and I\u2019ve got company on the road.']]},
+  hand(F,'Angel Six',10)]},
+ end(F){const k=F.k,q=F.now(),z=Math.max(-12000,Math.min(q.z,-2500)),x=F.route(z),y=F.G(x,z)+85,sp=Math.atan2(F.sun.x,-F.sun.z);
+  return [
+  {d:5.0,mus:'win',ap:.003,focus:'h',cast:{h:['seahawk',{x,y,z,psi:PI-.1,v:62,aoa:-5}],me:{x:x+70,y:y+36,z:z-70,psi:PI-.1,v:84,aoa:7}},cam:k.lev('h',[21,-15,1.2],[0,1,0],{p2:[12,-19,3],f:[44,40],e:'lin'}),say:[[.5,S,'Ten minutes ago I\u2019d have bet against it. Come home, all of you.']]},
+  {d:3.6,lag:6,cast:{h:['seahawk',{x,y,z:z+260,psi:PI-.1,v:62,aoa:-5}],me:{psi:PI-.1,v:190,pass:[x+34,y+26,z+330,1.7],pt:.9,pk:1,n:3}},cam:k.lev('h',[-30,9,5],[30,0,3],{f:[46,50],e:'lin'}),out:.7}]}};
+
+/* ================================================================ Black canyon */
+X.canyon={
+ open(F){const k=F.k,z0=-12800,q=F.now(),X=z=>F.roadX(z),h=F.G(X(z0),z0),fu=i=>['fuel',{x:X(z0-i*20)+(i%2?6.5:-6.5),z:z0-i*20,psi:i%2?.12:PI+.1}];
+  return [
+  {d:6.2,nocars:1,cap:['River valley','03:05'],mus:'low',pre2:[X(z0),z0],ap:.007,focus:(f,u,t)=>t<2.4?'p':'b',pull:2,start:f=>{f.wreck(X(z0-9)+4.4,z0-9,.10);f.wreck(X(z0-31)-3.8,z0-31,.12);f.wreck(X(z0-66)+3,z0-66,.15)},cast:{a:fu(0),b:fu(1),c:fu(2),d:fu(3),p:['guard',{x:X(z0+3)+2.0,z:z0+3,psi:PI-.6}]},cam:k.trip([X(z0+15)-1.2,h+1.6,z0+15],null,{l:[X(z0-14)+.6,h+2.0,z0-14],p2:[X(z0+13)-.6,h+1.65,z0+13],f:[42,38],e:'lin'}),say:[[.4,S,'Their fuel dump is thirteen kilometres up the river. No lights, no radio, nobody above ninety metres.']]},
+  {d:3.3,mus:'strike',ap:.003,focus:'me',cast:{me:{x:F.route(400),y:F.G(F.route(400),400)+44,z:400,psi:Math.atan2(F.route(100)-F.route(400),300),v:215,phi:.25,pt:-.2,n:1.6},w:['f18',{x:F.route(400)-34,y:F.G(F.route(400),400)+48,z:436,psi:Math.atan2(F.route(100)-F.route(400),300),v:215,phi:.2,pt:-.2}]},cam:k.lev('me',[-30,9,5],[16,-3,-1],{p2:[-26,5,3.6],f:[48,44],e:'lin'}),say:[[.5,W,'I love a quiet walk in the dark.']]},
+  hand(F,'Black canyon',12)]},
+ end(F){const k=F.k,z0=-12800,X=z=>F.roadX(z),h=F.G(X(z0),z0);
+  return [
+  {d:4.8,nocars:1,mus:'win',ap:.004,focus:40,pre2:[X(z0),z0],start:f=>{for(const n of ['a','b','c'])f.char(n);[0,20,40,60,80].forEach((d,i)=>f.wreck(X(z0-d)+(i%2?6.5:-6.5),z0-d,.7+i*.14))},on:[[1.3,f=>f.fire(X(z0-62)+4,h+4,z0-62,1.5)],[2.7,f=>f.fire(X(z0-84)-5,h+4,z0-84,1.2)]],cast:{a:['fuel',{x:X(z0)-6.5,z:z0,psi:PI+.3}],b:['fuel',{x:X(z0-20)+6.5,z:z0-20,psi:-.2}],c:['fuel',{x:X(z0-40)-6.5,z:z0-40,psi:PI-.2}]},cam:k.trip([X(z0+34)+1.5,h+1.7,z0+34],null,{l:[X(z0-24),h+4.5,z0-24],l2:[X(z0-24),h+7.5,z0-26],p2:[X(z0+31)+1.0,h+1.9,z0+31],f:[44,40],e:'lin'}),say:[[.6,S,'Good work. They\u2019ll be walking to the next war.']]},
+  {d:3.4,cast:{me:{x:F.route(-4000)+40,y:F.G(F.route(-4000),-4000)+330,z:-4000,psi:PI,v:210,phi:.4,pt:-.2,pk:.7,n:2},w:['f18',{x:F.route(-4000)+82,y:F.G(F.route(-4000),-4000)+332,z:-4034,psi:PI,v:210,phi:.4,pt:-.2,pk:.6}]},cam:k.lev('me',[22,-18,3],[-4,0,0],{p2:[17,-21,5],f:[42,38],e:'lin'}),out:.7}]}};
+
+/* ================================================================ after an ejection: the helicopter comes for you */
+X._rescue={pick(F){const k=F.k,[x,z,h,s]=F.spot(F.now().z,{r:900}),psi=.4*s,rx=q=>F.roadX(q),px=x-8.5*s,hp=F.G(px,z);
+  return [
+  {d:4.6,cap:['Valley floor','Twenty minutes later'],mus:'low',pre2:[x,z],fade:1.6,lag:5,ap:.006,focus:'h',nocars:1,cast:{p:['guard',{x:px,z,psi:-.12*s}],h:['seahawk',{psi:PI+Math.atan2(rx(z-14)-rx(z-120),106),v:33,a:-4.6,gam:-.10,pass:[rx(z-15)+2*s,hp+13,z-15,4.6],aoa:3}]},cam:k.trip([px+1.9*s,hp+1.55,z+4.8],'h',{l:[0,0,-1.5],f:[34,50]}),say:[[.5,A6,'Ibex One, Angel Six. I see you. Stay where you are, we\u2019re coming down.']]},
+  {d:4.0,ap:.007,focus:(f,u,t)=>t<1.6?'h':'p',pull:3,cast:{p:['guard',{x,z,psi:-psi}],h:['seahawk',{x:x-20*s,y:h+9,z:z-15,psi:PI+.5*s,v:0,aoa:1}]},cam:k.trip([x+7*s,h+1.4,z+8.5],null,{l:[x-9*s,h+4.6,z-9],p2:[x+5.6*s,h+1.5,z+9.5],f:[52,48],e:'lin'}),act:(f,u,t)=>{const a=f.get('h');a.p.y=h+9-u*2.4+Math.sin(t*1.7)*.12;a.phi=Math.sin(t*1.1)*.015;for(let i=0;i<2;i++)f.dust(x-20*s+f.rand(-11,11),h+.6,z-15+f.rand(-11,11))},vib:.25,out:.9}]}};
 
 /* ================================================================ 1 Scramble */
 X.scramble={
