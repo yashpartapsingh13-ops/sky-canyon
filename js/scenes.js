@@ -22,7 +22,7 @@ X.scramble={
    cam:k.lev('me',[25.5,-13.2,-1.0],[4,-4.6,-.7],{p2:[24,-11.0,-.75],f:[34,31]}),say:[[.6,T,'Ibex One, Valle Alta. The runway is yours.']]},
   face(F,F.home(0,{thr:.3}),{y0:.05,y1:.62,x1:-.05,s:{d:2.5}}),
   {d:2.2,ap:.006,focus:'me',cast:{me:F.home(0,{thr:.5})},cam:k.ride('me',[3.0,-.75,13.6],[-.1,-.15,6.5],{p2:[2.2,-.85,12.6],f:[40,36],e:'lin',level:1}),on:[[.7,f=>{f.lead.ab=.55;f.lead.thr=1;f.snd('abon',{g:.8})}],[1.0,f=>{f.lead.ab=1}]],vib:.4},
-  {d:2.9,ap:.009,focus:'y',cast:{me:F.home(0,{thr:1,ab:0}),y:['yellow',{x:y.x+.4,z:y.z-6,psi:0}]},cam:k.lev('me',[31.5,-11.4,-1.35],[3,-3.2,-.6],{p2:[30.8,-10.6,-1.45],f:[33,30]}),on:[[.55,f=>{f.get('y').mr=2.6}],[1.15,f=>{f.lead.ab=1;f.snd('abon',{g:.9})}]],vib:.35},
+  {d:2.9,ap:.009,focus:'y',cast:{me:F.home(0,{thr:1,ab:0}),y:['yellow',{x:y.x+.4,z:y.z-6,psi:0}]},cam:k.lev('me',[28.6,-10.7,-1.25],[3,-3.0,-.7],{p2:[28.0,-10.1,-1.35],f:[36,33]}),on:[[.55,f=>{f.get('y').mr=2.6}],[1.15,f=>{f.lead.ab=1;f.snd('abon',{g:.9})}]],vib:.35},
   hand(F,'Scramble',1,{me:{thr:.75}})]},
  armed(F){const k=F.k,q=F.now(),x=q.x-300,z=q.z-2300,y=Math.max(q.y,F.G(x,z)+420);
   return [
@@ -86,7 +86,7 @@ X.night={
   {d:2.6,sky:1,pre2:[2400,-350],cast:{a:B(0,0,0),b:B(1,-62,-48),c:B(2,60,-52),d:B(3,4,-104)},cam:k.lev('d',[-44,-9,3],[60,2,0],{p2:[-38,-7,2.4],f:[42,40],e:'lin'}),vib:.2},
   {d:3.8,cap:['Valle Alta air base','02:15'],ap:.013,fade:2,focus:(f,u,t)=>t<1.6?'y':'me',pull:3.5,cast:{me:F.home(0,{thr:.4}),y:['yellow',{x:q.x-7,z:q.z-19,psi:PI-.2}]},cam:k.lev('me',[40,-10.5,-1.0],[4,-2.6,-.4],{p2:[38,-9.4,-.9],f:[21,19]}),say:[[.5,T,'Ibex One, you\u2019re the only one ready. Go, go.']]},
   face(F,F.home(0,{thr:.4}),{y0:.35,y1:-.05,s:{d:2.4}}),
-  {d:2.6,ap:.010,focus:'y',cast:{me:F.home(0,{thr:1}),y:['yellow',{x:q.x-8.4,z:q.z-22.6,psi:0}]},cam:k.lev('me',[31.2,-11.2,-1.4],[3,-3,-.5],{p2:[30.4,-10.4,-1.5],f:[33,30]}),on:[[.4,f=>{f.get('y').mr=2.6}],[1.0,f=>{f.lead.ab=1;f.snd('abon',{g:.9})}]],vib:.35},
+  {d:2.6,ap:.010,focus:'y',cast:{me:F.home(0,{thr:1}),y:['yellow',{x:q.x-8.4,z:q.z-22.6,psi:0}]},cam:k.lev('me',[27.8,-10.6,-1.3],[3,-3,-.6],{p2:[27.2,-10.0,-1.4],f:[36,33]}),on:[[.4,f=>{f.get('y').mr=2.6}],[1.0,f=>{f.lead.ab=1;f.snd('abon',{g:.9})}]],vib:.35},
   hand(F,'Night watch',5,{me:{thr:.8}})]},
  second(F){const k=F.k,q=F.now(),d=F.sun,C=[q.x,Math.max(q.y,900),q.z-900],P=(r,a,b)=>[C[0]+d.x*r+a*-d.z,C[1]+d.y*r+b,C[2]+d.z*r+a*d.x],L=Math.hypot(d.x,d.z),h=Math.atan2(-d.z/L,-d.x/L);
   const at=(ty,r,a,b)=>{const p=P(r,a,b);return [ty,{x:p[0],y:p[1],z:p[2],psi:h,v:ty==='tu22'?105:118}]};
@@ -94,7 +94,7 @@ X.night={
  end(F){const k=F.k,z=-1500,y=F.G(2400,z);
   return [
   {d:4.4,mus:'win',lag:9,fade:2.4,cast:{me:{psi:PI,v:205,pass:[2400,y+30,z,2.2],rr:0,tr:0,ab:1,gear:0}},cam:k.trip([2362,y+2.2,z+26],'me',{f:[26,58]}),on:[[1.7,f=>{f.lead.rr=5.2}],[2.95,f=>{f.lead.rr=0;f.lead.phi=0;f.lead.gt=.4}]],say:[[.4,T,'All four down. Everybody down here owes you a drink.']]},
-  {d:4.2,ap:.012,focus:(f,u,t)=>t<1.5?'r':'me',pull:3,cast:{me:{x:2400,z:-900,psi:PI,ground:true,gear:1,v:6,thr:.25},r:['red',{x:2408.5,z:-872,psi:-1.0,m:0}],g:['green',{x:2391,z:-868,psi:.8}]},cam:k.trip([2412.4,F.H(2412,-866)+1.45,-866.5],null,{l:[2403,F.H(2400,-885)+1.8,-885],l2:[2403,F.H(2400,-885)+1.8,-882],f:[34,31],e:'lin'}),on:[[.7,f=>{f.get('r').mr=2.2}]],out:.8}]}};
+  {d:4.2,ap:.012,focus:(f,u,t)=>t<1.5?'r':'me',pull:3,cast:{me:{x:2400,z:-900,psi:PI,ground:true,gear:1,v:6,thr:.25},r:['red',{x:2408.5,z:-872,psi:-1.0,m:0}],g:['green',{x:2391,z:-868,psi:.8}]},cam:k.trip([2411.6,F.H(2412,-867)+1.5,-868.0],null,{l:[2403,F.H(2400,-885)+1.8,-885],l2:[2403,F.H(2400,-885)+1.8,-882],f:[34,31],e:'lin'}),on:[[.7,f=>{f.get('r').mr=2.2}]],out:.8}]}};
 
 /* ================================================================ 6 Thunderhead */
 X.storm={
@@ -118,7 +118,7 @@ X.raid={
  open(F){const k=F.k,A=(u,v)=>F.apr(1,u,v),H=F.ap1[1].h,b=A(-257,197),l=A(-150,234),b2=A(-243,199),hy=F.G(b.x,b.z),s=A(-170,212),q=F.now(),c=F.peak(q.x+Math.sin(q.psi)*-250,q.z+Math.cos(q.psi)*250,520),pb=u=>['pbomber',Object.assign(A(u,238),{psi:H-PI/2})];
   return [
   {d:4.6,cap:['Lago Nord','05:48'],mus:'low',ap:.007,focus:'b1',cast:{b1:pb(-215),b2:pb(-168),b3:pb(-121),b4:pb(-74),f1:['fuel',Object.assign(A(-155,226),{psi:1.2})],p:['pantsir',Object.assign(A(-300,250),{psi:H})]},cam:k.trip([b.x,hy+1.1,b.z],null,{l:[l.x,hy+3.4,l.z],l2:[l.x,hy+4.0,l.z],p2:[b2.x,hy+1.5,b2.z],f:[38,34],e:'lin'}),say:[[.6,S,'Their bombers are parked wing to wing, fuelled for the next attack.']]},
-  {d:3.0,ap:.013,focus:(f,u,t)=>t<1.9?'s':'b1',pull:4,cast:{b1:pb(-215),b2:pb(-95),s:['red',Object.assign({},s,{psi:H+.45})],r:['radartruck',Object.assign(A(-330,262),{psi:H+.4,dish:1})]},cam:(f,u)=>{const p=A(-163.8,208.4),e=A(-214,224);return k.trip([p.x,hy+1.55,p.z],null,{l:[s.x+(e.x-s.x)*.07,hy+1.65,s.z+(e.z-s.z)*.07],f:[33,29],e:'lin'})(f,u)},on:[[1.2,f=>{f.at('fly2',f.V(s.x+900,hy+200,s.z+900),{g:.5,ref:900})}]],say:[[.4,S,'And they\u2019re still asleep.']],out:.3},
+  {d:3.0,ap:.013,focus:(f,u,t)=>t<1.9?'s':'b1',pull:4,cast:{b1:pb(-215),b2:pb(-95),s:['guard',Object.assign({},s,{psi:H+.35})],r:['radartruck',Object.assign(A(-330,262),{psi:H+.4,dish:1})]},cam:(f,u)=>{const p=A(-166.0,209.4),e=A(-214,224);return k.trip([p.x,hy+1.55,p.z],null,{l:[s.x+(e.x-s.x)*.07,hy+1.65,s.z+(e.z-s.z)*.07],f:[33,29],e:'lin'})(f,u)},on:[[1.0,f=>{f.get('s').mr=1.5}],[.9,f=>{f.at('fly2',f.V(s.x+900,hy+200,s.z+900),{g:.5,ref:900})}]],say:[[.4,S,'And they\u2019re still asleep.']],out:.3},
   {d:3.0,lag:9,fade:2.6,cast:{me:{psi:q.psi,v:235,pass:[c[0]+12,c[2]+34,c[1],1.7],phi:-.4,pt:.35,pk:1.2,n:2.2}},cam:k.trip([c[0],c[2]+9,c[1]],'me',{f:[24,56]})},
   hand(F,'The raid',7,{say:[[.9,S,'One pass low, then make it count.']]})]},
  airborne(F){const k=F.k,A=(u,v)=>F.apr(1,u,v),H=F.ap1[1].h,c=A(330,34),hy=F.G(c.x,c.z),E=(u,v,y,t)=>{const p=A(u,v);return ['su57',{psi:H,v:105,a:16,gam:.05,gt:.16,gk:.7,x:p.x,z:p.z,y:hy+y}]};
@@ -145,6 +145,6 @@ X.kite={
   return [
   {d:4.2,mus:'win',slow:.7,pre:1.6,cast:{k:['ace',{x,y,z,psi:sp+1.2,v:170,gam:-.15,gt:-.75,gk:.6,phi:.4,rr:2.2,tr:.12,burn:1}]},cam:k.lev('k',[30,-26,8],[-10,0,-1],{p2:[14,-42,14],l2:[2,0,-1],f:[44,40],e:'lin'}),on:[[3.0,f=>{const a=f.get('k');f.fire(a.p.x,a.p.y,a.p.z,1.9,a.vel.clone().multiplyScalar(.5));f.at('boom1',a.p,{g:1,ref:500,lag:.1});f.breakUp('k')}]],say:[[.5,S,'Red Kite is down. Lago Nord is ours.']]},
   {d:5.0,ap:.004,focus:'me',cast:{me:{x:900,y:620,z:900,psi:sp,gam:.02,v:205,phi:-.25,pt:0},r:['f18',{x:900+Math.cos(sp)*24-Math.sin(sp)*12,y:622,z:900+Math.sin(sp)*24+Math.cos(sp)*12,psi:sp,v:205,phi:-.2,pt:.04}]},cam:k.lev('me',[-30,12,3.4],[30,8,2.5],{p2:[-40,14,6],f:[38,34],e:'lin'}),say:[[1.0,R,'Come on, One. I\u2019m buying.']],out:.5},
-  {d:6.0,fade:1.6,ap:.011,focus:(f,u,t)=>t<2.2?'r':'me',pull:2.6,cast:{me:{x:2400,z:-896,psi:PI,ground:true,gear:1,v:4.2,thr:.2},r:['red',{x:2408.6,z:-868,psi:-1.0}],g:['green',{x:2411.5,z:-873,psi:-1.2}],y:['yellow',{x:2390.4,z:-869,psi:.9}]},cam:k.trip([2413.4,F.H(2413,-861)+1.4,-861],null,{l:[2403.5,F.H(2400,-882)+1.7,-882],l2:[2402.6,F.H(2400,-882)+1.7,-880],p2:[2412.6,F.H(2413,-861)+1.5,-861.5],f:[35,32],e:'lin'}),on:[[.9,f=>{f.get('r').mr=2}]],title:{t:'Sky canyon',d:3.6,w:2.2,y:.33},out:1.3}]}};
+  {d:6.0,fade:1.6,ap:.011,focus:(f,u,t)=>t<2.2?'r':'me',pull:2.6,cast:{me:{x:2400,z:-896,psi:PI,ground:true,gear:1,v:4.2,thr:.2},r:['red',{x:2408.6,z:-868,psi:-1.0}],g:['green',{x:2411.5,z:-873,psi:-1.2}],y:['yellow',{x:2390.4,z:-869,psi:.9}]},cam:k.trip([2411.6,F.H(2412,-864)+1.5,-864.2],null,{l:[2404.0,F.H(2400,-882)+1.75,-882],l2:[2402.8,F.H(2400,-882)+1.75,-880],p2:[2411.2,F.H(2412,-864)+1.55,-864.8],f:[38,35],e:'lin'}),on:[[.9,f=>{f.get('r').mr=2}]],title:{t:'Sky canyon',d:3.6,w:2.2,y:.33},out:1.3}]}};
 window.SCScenes=X;
 })();

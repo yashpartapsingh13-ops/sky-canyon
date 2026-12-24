@@ -1,15 +1,15 @@
 /* Sky canyon: sound. Real recordings (assets/sounds.js) mixed live: engine, cockpit, wind, guns, missiles, explosions with distance and
    direction, warning tones as the aircraft's own computer makes them, and music that follows the action. */
 window.SCAudio=function(){
-  const SRC=window.SCA.sounds||{},B={},L={};let ac=null,out,sfx,wet,loops=false,slowK=1,duckT=0;
-  const vol={all:.9,sfx:1,music:.6},lis={p:{x:0,y:0,z:0},r:{x:1,y:0,z:0}},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const SRC=window.SCA.sounds||{},B={},L={};let ac=null,out,sfx,wet,loops=false,slowK=1,duckT=0,vox=null,vnow=null,vtok=0;const VOX=window.SCA.voices||{},VB={};
+  const vol={all:.9,sfx:1,music:.6,voice:1},lis={p:{x:0,y:0,z:0},r:{x:1,y:0,z:0}},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const bin=u=>{const s=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
   function init(){
     if(ac){if(ac.state!=='running'&&ac.resume)ac.resume();return}
     try{
       ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=vol.all;
       const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=18;c.ratio.value=5;c.attack.value=.004;c.release.value=.22;out.connect(c);c.connect(ac.destination);
-      wet=ac.createBiquadFilter();wet.type='lowpass';wet.frequency.value=20000;wet.connect(out);sfx=ac.createGain();sfx.gain.value=vol.sfx;sfx.connect(wet);
+      wet=ac.createBiquadFilter();wet.type='lowpass';wet.frequency.value=20000;wet.connect(out);sfx=ac.createGain();sfx.gain.value=vol.sfx;sfx.connect(wet);vox=ac.createGain();vox.gain.value=vol.voice;vox.connect(out);
       Object.keys(SRC).forEach(k=>ac.decodeAudioData(bin(SRC[k].s),b=>{B[k]=b;SRC[k].s=null;if(!loops&&['eng','cab','ab','gun','aagun','growl','rain'].every(n=>B[n]))startLoops()},()=>{}));
     }catch(e){ac=null}
   }
@@ -24,6 +24,14 @@ window.SCAudio=function(){
     if(o.cut){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=o.cut;e.connect(f);e=f}
     if(o.pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);e.connect(p);e=p}
     e.connect(g);g.connect(o.ui?out:sfx);s.start(t,o.from||0);if(o.dur)s.stop(t+o.dur);return s}
+  /* somebody on the radio. Lines are decoded when they are first needed, a moment ahead of time by voiceReady */
+  const voiceLen=k=>VOX[k]?VOX[k][0]:0;
+  function voiceReady(k){if(!ac||!VOX[k]||VB[k])return;VB[k]=1;const d=VOX[k][1];ac.decodeAudioData(bin(','+d),b=>{VB[k]=b},()=>{VB[k]=0})}
+  function voiceStop(){vtok++;if(vnow){try{vnow.stop()}catch(e){}vnow=null}}
+  /* delay: seconds to wait; at: seconds into the line, to carry on after a pause */
+  function voice(k,delay,at){voiceStop();if(!ac||!VOX[k]||ac.state!=='running'||vol.voice<=0||at>=VOX[k][0])return false;
+    const id=vtok,t0=ac.currentTime+(delay||0);let n=0;voiceReady(k);
+    const go=()=>{if(id!==vtok)return;const b=VB[k];if(!b||!b.duration){if(n++<40)setTimeout(go,15);return}const s=ac.createBufferSource();s.buffer=b;s.connect(vox);s.start(Math.max(t0,ac.currentTime),Math.max(0,at||0));vnow=s;s.onended=()=>{if(vnow===s)vnow=null}};go();return true}
   /* a sound out in the world: later, duller and quieter with distance. ref = distance at which it is at full loudness */
   function at(n,p,o){o=o||{};const dx=p.x-lis.p.x,dy=p.y-lis.p.y,dz=p.z-lis.p.z,d=Math.hypot(dx,dy,dz)||1,ref=o.ref||120,g=(o.g||1)*Math.min(1,ref/(d+ref*.2));if(g<.012)return;
     return play(n,Object.assign({},o,{g,delay:Math.min(o.max||2.2,d/340*(o.lag===undefined?.55:o.lag)),cut:clamp(20000*Math.exp(-d/900),260,20000),pan:.85*(dx*lis.r.x+dy*lis.r.y+dz*lis.r.z)/d}))}
@@ -45,10 +53,10 @@ window.SCAudio=function(){
   const src=n=>(window.SCMUSIC&&window.SCMUSIC[n])||'music/'+n+'.m4a';
   function music(n,o){o=o||{};if(n===name)return;name=n;tg[cur]=0;cur^=1;const e=el[cur];if(!n){tg[cur]=0;return}e.src=src(n);e.loop=o.once?false:true;tg[cur]=o.g||1;mg[cur]=o.cut?1:0;e.volume=0;const p=e.play();if(p&&p.catch)p.catch(()=>{name=''})}
   function musicFrame(dt){for(let i=0;i<2;i++){mg[i]+=clamp(tg[i]-mg[i],-dt*.55,dt*.9);const v=clamp(mg[i]*vol.music*vol.all*(duckT>0?.45:1)*(want?.3:1),0,1);if(Math.abs(el[i].volume-v)>.004)el[i].volume+=clamp(v-el[i].volume,-dt*1.6,dt*1.6);if(tg[i]===0&&mg[i]<=0&&!el[i].paused){el[i].pause()}}}
-  return {init,play,at,tone,frame,music,musicFrame,vol,lis,
+  return {get talking(){return !!vnow},voice,voiceLen,voiceReady,voiceStop,init,play,at,tone,frame,music,musicFrame,vol,lis,
     get ready(){return !!ac&&ac.state==='running'},get song(){return name},
-    setVol(){if(ac){out.gain.setTargetAtTime(vol.all,ac.currentTime,.05);sfx.gain.setTargetAtTime(vol.sfx,ac.currentTime,.05)}},
+    setVol(){if(ac){out.gain.setTargetAtTime(vol.all,ac.currentTime,.05);sfx.gain.setTargetAtTime(vol.sfx,ac.currentTime,.05);if(vox)vox.gain.setTargetAtTime(vol.voice,ac.currentTime,.05)}},
     duck(t){duckT=Math.max(duckT,t)},quiet(q){want=q?1:0},
     slow(k){slowK=k;if(ac)wet.frequency.setTargetAtTime(k<.9?900:20000,ac.currentTime,.08)},
-    hush(){if(ac&&loops)Object.keys(L).forEach(k=>L[k].g.setTargetAtTime(0,ac.currentTime,.05))}}
+    hush(){voiceStop();if(ac&&loops)Object.keys(L).forEach(k=>L[k].g.setTargetAtTime(0,ac.currentTime,.05))}}
 };

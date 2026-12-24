@@ -65,6 +65,7 @@ assets/units.js       bomber, missile truck, radar truck, supply truck
 assets/cockpit.js     the pilot's cockpit: geometry, textures and baked light
 assets/people.js      the pilot and the ground crew
 assets/sounds.js      recorded sounds
+assets/voices.js      the radio voices
 assets/buildings.js   houses, chapel, barn, airfield buildings, fuel truck and grass
 assets-src/           the downloaded models and materials as they came, with their licences, and the converted pieces (baked/).
                       Not needed to play: leave this folder out when you put the game online
@@ -77,6 +78,8 @@ tools/blender/        turns the downloads into the files in assets/ (runs in Ble
 tools/erode.mjs       grows the mountain range: uplift, rivers, hard rock layers and landslides (about 12 seconds)
 tools/safe.sh         runs one heavy job at a time, at low priority, and stops it if memory gets tight
 tools/build_sounds.py cuts the recordings and music into game sounds
+tools/voice_*         lists the radio lines, groups them into takes to record, finds each line in a take
+tools/build_voices.py cuts the takes into lines and makes them sound like a cockpit radio
 tools/build_offline.py  rebuilds play-offline/Sky canyon.html from the source files
 play-offline/Sky canyon.html  single-file build
 ```
@@ -132,11 +135,23 @@ tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/
 python3 tools/blender/pack_cockpit.py                    # -> assets/cockpit.js
 ```
 
-The pilot and the crew have no skeleton of their own; the script gives them joints and poses them:
+The ground crew are MakeHuman people from the free [MPFB](https://static.makehumancommunity.org/mpfb.html) extension for Blender (install it with its "makehuman system assets" pack).
+The pilot has no skeleton of its own; the script gives it joints and poses it:
 
 ```
+tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/blender/build_humans.py
 tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/blender/build_people.py     # add "-- look" for a picture
 python3 tools/blender/pack_people.py                     # -> assets/people.js
+```
+
+Radio voices: every line in the missions and cut scenes has a recording, found by speaker and exact text. A changed or new line needs a new take
+(a line without one still shows as a subtitle, silently):
+
+```
+node tools/voice_lines.js                 # all lines
+node tools/voice_takes.js                 # -> assets-src/voice/takes.json, the text to record; save each take as assets-src/voice/<id>.mp3
+python3 tools/voice_align.py              # finds the lines in takes that came without word timings
+python3 tools/build_voices.py             # -> assets/voices.js
 ```
 
 To regenerate the fire textures (takes a few minutes):
@@ -169,7 +184,9 @@ quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-supe
 ## Credits
 
 - three.js r128 (MIT licence), in `vendor/`.
-- People: ["Fighter Pilot Character"](https://sketchfab.com/3d-models/fighter-pilot-character-9c53b42d13994cefa8916729021b3104) by [SoftNote](https://sketchfab.com/softnote) and ["aircraft carrier set (carrier crew)"](https://sketchfab.com/3d-models/aircraft-carrier-set-carrier-crew-a16ff70624824a09b7d408b0bfcc2689) by [waelXcm](https://sketchfab.com/waelXcm), both [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), changed: simplified, posed, recoloured.
+- Ground crew: bodies, faces, skin, hair and clothes made with [MPFB](https://static.makehumancommunity.org/mpfb.html), the MakeHuman generator for Blender (assets CC0).
+- Radio voices: generated with [ElevenLabs](https://elevenlabs.io) (model Eleven v4; library voices Samara X, Mason, Jonathan and Maxim), cut and filtered by `tools/build_voices.py`.
+- Pilot and deck helmets: ["Fighter Pilot Character"](https://sketchfab.com/3d-models/fighter-pilot-character-9c53b42d13994cefa8916729021b3104) by [SoftNote](https://sketchfab.com/softnote) and ["aircraft carrier set (carrier crew)"](https://sketchfab.com/3d-models/aircraft-carrier-set-carrier-crew-a16ff70624824a09b7d408b0bfcc2689) by [waelXcm](https://sketchfab.com/waelXcm), both [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), changed: simplified, posed, recoloured.
 - Cockpit: made for this game by script (`tools/blender/build_cockpit.py`). Layout and proportions follow NASA's drawing of the F/A-18 cockpit, image ARC-1993-AC83-0499-34 (public domain).
 - Fonts: Sofia Sans Condensed and Extra Condensed by Lettersoup, B612 and B612 Mono made for Airbus cockpits (all SIL Open Font Licence).
 - Music by [Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), shortened: "Americana", "Oppressive Gloom", "Five Armies", "The Descent", "Black Vortex", "Full On", "Discovery Hit".

@@ -70,7 +70,7 @@ def put(tag, parts, posed, extra=None):
     print('SC', tag, len(np.concatenate(M)) // 3, 'triangles', flush=True)
 # ================================================================ the pilot, seated. Cockpit space: x right, y forward, z up, eye at (0, 3.92, .89)
 K = .266; RP = {'C-PANTS': .16, 'C-NECKWRAP': .14, 'C-GLOVES-BOOTS': .28, 'C-JACKET': .34, 'C-LIFEVEST': .34, 'C-STRAPS': .5, 'H-STRAPS': .28}
-L = load('pilot', lambda o: o.data.materials[0].name, lambda o: next((v for k, v in RP.items() if o.data.materials[0].name.startswith(k)), 1))
+L = load('pilot', lambda o: None if 'OPACITYMASK' in o.data.materials[0].name else o.data.materials[0].name, lambda o: next((v for k, v in RP.items() if o.data.materials[0].name.startswith(k)), 1))
 turn = lambda c: np.stack([-c[:, 0], -c[:, 1], c[:, 2]], 1) * K                # now facing forward (+y): his left hand is at -x
 for p in L: p['co'] = turn(p['co'])
 j = lambda x, y, z: (-x * K, -y * K, z * K); JP = {}
