@@ -61,6 +61,7 @@ assets/su57.js        the enemy jet
 assets/nature.js      trees, boulder and ground textures
 assets/range.js       heights of the mountain range
 assets/units.js       bomber, missile truck, radar truck, supply truck
+assets/cockpit.js     the pilot's cockpit: geometry, textures and baked light
 assets/sounds.js      recorded sounds
 assets/buildings.js   houses, chapel, barn, airfield buildings, fuel truck and grass
 assets-src/           the downloaded models and materials as they came, with their licences, and the converted pieces (baked/).
@@ -94,7 +95,8 @@ play-offline/Sky canyon.html  single-file build
 - **Effects**: particle systems, the simulated-fire flipbooks (`makeFB`, `fbEmit`), fire lights, wrecks, tracers, break-up debris.
 - **Smoke ribbons** (`RIB`), fragments, sparks, shock waves and heat haze (`heatHaze`); **storm** (`WX`): rain, lightning, wet lens, gusts.
 - **Combat**: special weapons (`SPW`), flak (`FLAK`), units (`UDEF`, `spawnUnit`), how enemies fly and fight (`airAI`, `turnTo`), missile trucks (`groundAI`), missiles and flares, target lock.
-- **Cockpit**: instrument panel, gauges, attitude ball, radar and weapons screens, head-up display, mirrors.
+- **Cockpit**: the model is lit by the real sun with its own shadow map; `ckMat` adds the baked sky light and reflections that turn with the jet. Displays: `drawHUD`, radar `drawFCR`, stores `drawSMS`, moving map `drawSA`, flight controls `drawFCS`, attitude `drawADI`, up-front panel `drawUF`, engines and fuel `drawEFD`, threats `drawRWR` (one is redrawn at a time). Warning lamps, dials, handles and mirrors: `updInstruments`.
+- **Gun** (`GUN`): muzzle flash and gun gas at the port on the nose; every third shell is a tracer.
 - **Session**: mouse flying (`steer`), controller (`GP`), mission runner (`MS`), opening shots (`CIN`), kill camera (`KC`), start, checkpoints and results.
 - **Hangar paints** (`PAINTS`, drawn in the shader `GL_PAINT`) and **photo mode** (`PHOTO`).
 - **Display** (`drawOverlay`), **main loop and cameras** (`update`), **menus** (`UI`) and the mission **chart** drawn from the terrain (`CHART`).
@@ -117,6 +119,13 @@ tools/safe.sh $B tools/blender/build_cars.py             # traffic, then run pac
 tools/safe.sh $B tools/blender/build_explosion.py -- <vdb folder>   # crash explosion -> fx/crash.webp
 tools/safe.sh $B tools/blender/build_buildings.py        # buildings, truck and grass (add "-- chalet" for just one)
 python3 tools/blender/pack_buildings.py                  # joins them -> assets/buildings.js
+```
+
+The cockpit takes about two minutes. `look front` (or `left`, `right`, `panel`) in place of `bake` renders a quick picture instead:
+
+```
+tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/blender/build_cockpit.py -- bake
+python3 tools/blender/pack_cockpit.py                    # -> assets/cockpit.js
 ```
 
 To regenerate the fire textures (takes a few minutes):
@@ -149,6 +158,7 @@ quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-supe
 ## Credits
 
 - three.js r128 (MIT licence), in `vendor/`.
+- Cockpit: made for this game by script (`tools/blender/build_cockpit.py`). Layout and proportions follow NASA's drawing of the F/A-18 cockpit, image ARC-1993-AC83-0499-34 (public domain).
 - Fonts: Sofia Sans Condensed and Extra Condensed by Lettersoup, B612 and B612 Mono made for Airbus cockpits (all SIL Open Font Licence).
 - Music by [Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), shortened: "Americana", "Oppressive Gloom", "Five Armies", "The Descent", "Black Vortex", "Full On", "Discovery Hit".
 - Sounds: recordings from [freesound.org](https://freesound.org), all CC0, cut by `tools/build_sounds.py`: [162445](https://freesound.org/s/162445/), [883850](https://freesound.org/s/883850/), [104883](https://freesound.org/s/104883/), [829068](https://freesound.org/s/829068/), [611449](https://freesound.org/s/611449/), [621817](https://freesound.org/s/621817/), [151858](https://freesound.org/s/151858/), [135495](https://freesound.org/s/135495/), [135496](https://freesound.org/s/135496/), [324370](https://freesound.org/s/324370/), [751345](https://freesound.org/s/751345/), [618489](https://freesound.org/s/618489/), [250200](https://freesound.org/s/250200/), [784660](https://freesound.org/s/784660/), [703247](https://freesound.org/s/703247/), [182050](https://freesound.org/s/182050/), [267893](https://freesound.org/s/267893/), [351371](https://freesound.org/s/351371/), [116645](https://freesound.org/s/116645/), [30932](https://freesound.org/s/30932/), [760245](https://freesound.org/s/760245/), [47646](https://freesound.org/s/47646/), [569666](https://freesound.org/s/569666/), [457037](https://freesound.org/s/457037/), [375999](https://freesound.org/s/375999/), [675992](https://freesound.org/s/675992/), [691710](https://freesound.org/s/691710/), [699823](https://freesound.org/s/699823/).
