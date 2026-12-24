@@ -1,7 +1,7 @@
 # Sky canyon
 
 A fighter-jet game that runs in the browser, built with [three.js](https://threejs.org) (r128). Fly an F/A-18 with a real flight model over an open
-world of mountains, forests and lakes.
+world of mountains, forests and lakes, or over a tropical archipelago.
 
 - **Thirteen missions** with spoken radio, checkpoints, cut-scenes, grades and three bonus goals each: First flight (a flying lesson), Scramble, The runner, Under the radar, Four against eight, Road block, Night watch, Nobody left behind, Thunderhead, Angel Six, The raid, Black canyon, Red Kite
 - **Your squadron**: Rook, Wren and Moose fly with you, follow four orders, get hit, go home or bail out
@@ -11,6 +11,9 @@ world of mountains, forests and lakes.
 - **Endless**: waves that keep getting better, bombers every third, an ace every fifth
 - **Air race**: twenty gates against gold, silver, bronze and your own best split times
 - **Free flight**: take off, explore, land at the other airfield
+- **Two maps**: the Alps, and the **tropical islands**: volcanic islands with jungle and palms, beaches, coral reefs and lagoons, clear water
+  that turns from turquoise to deep blue, and two island airstrips (Coral Bay and Lagoon Point). Choose under Free flight or Endless
+  (Map); the air race follows your choice and runs down the sea channel between the islands. Missions are always in the Alps.
 
 Made with Claude (Anthropic).
 
@@ -66,6 +69,7 @@ assets/f18.js         the player jet: geometry and textures
 assets/su57.js        the enemy jet
 assets/nature.js      trees, boulder and ground textures
 assets/range.js       heights of the mountain range
+assets/islands.js     heights of the tropical islands and the sea floor round them
 assets/units.js       bomber, missile truck, radar truck, supply truck
 assets/cockpit.js     the pilot's cockpit: geometry, textures and baked light
 assets/people.js      the pilot and the ground crew
@@ -82,6 +86,7 @@ tools/sim.py          the offline fire / explosion / smoke simulation that makes
 tools/preview.py      colours a flipbook the way the game does, to check it by eye
 tools/blender/        turns the downloads into the files in assets/ (runs in Blender)
 tools/erode.mjs       grows the mountain range: uplift, rivers, hard rock layers and landslides (about 12 seconds)
+tools/islands.mjs     grows the islands the same way, with the sea as the level every river runs to, then shapes the reefs (about 15 seconds)
 tools/safe.sh         runs one heavy job at a time, at low priority, and stops it if memory gets tight
 tools/build_sounds.py cuts the recordings and music into game sounds
 tools/add_sounds.py   adds the emergency, ejection and helicopter sounds (run it after build_sounds.py)
@@ -93,14 +98,17 @@ play-offline/Sky canyon.html  single-file build
 
 ### Inside js/game.js (top to bottom)
 
-- **Settings and terrain maths**: the mountain range (`range`, `mount`: a simulated height map plus fine rock detail), the river
-  canyon, lakes, the two airfields (`AIRPORTS`, `apShape`) and the road network (`rnet`). `H(x, z)` gives ground height anywhere.
+- **Settings and terrain maths**: which map this page load builds (`MAP`, `ISL`), the mountain range (`range`, `mount`: a simulated height
+  map plus fine rock detail), the river canyon, lakes, the two airfields (`AIRPORTS`, `apShape`) and the road network (`rnet`).
+  `H(x, z)` gives ground height anywhere: `alpHq` for the Alps, `islHq` for the islands (the islands height map, basalt detail and a sea
+  channel along the old river line).
 - **Ray tracing** (`GL_RT`, `HM`): the ground is kept on the GPU as height maps; rays marched through them give mountain
   shadows (`sunRT`), sky light and light bounced off sunny slopes (`HM.mat`, read with `giAt`), and hide clouds behind peaks.
 - **Shaders**: sky and atmosphere (`GL_SKY`), terrain surface (`GL_TER`), volumetric clouds (`cloudMat`), water. The picture is
   rendered in HDR and tone mapped once at the end (`GL_TONE`, `GRADE`).
 - **Forests** (`updTrees`, `plantTrees`, `TSH`): full tree models close up, lighter ones further out, pictures of the tree from 24
-  directions beyond that, and a shadow map drawn from the sun for the trees around the camera.
+  directions beyond that, and a shadow map drawn from the sun for the trees around the camera. On the islands the species are a coconut
+  palm modelled in code (`mkPalm`, with its far-away pictures drawn at load by `palmAtlas`) and two kinds of broadleaf jungle tree.
 - **World building**: rocks, villages, cars, airfields (runway texture, lights, PAPI), and the open-world
   terrain tiles streamed around the camera with a coarse far ring (`updTiles`, `buildFar`).
 - **The jet**: loads the Blender model and splits it into moving and breakable parts (`buildJet`), landing gear (`GEAR`), afterburner.
@@ -120,6 +128,12 @@ play-offline/Sky canyon.html  single-file build
 ## Making changes
 
 Edit the files, reload the page, and run `python tools/build_offline.py` to refresh the single-file build.
+
+The map is built when the page loads, so choosing the other map reloads the page and then starts the run (`begin`). To change the
+islands themselves, edit the island list at the top of `tools/islands.mjs` and run `node tools/islands.mjs assets/islands.js preview.ppm`
+(the preview is a shaded map: sea in blue by depth). The airfields stay at the same places on both maps.
+
+Adding `?test` to the address gives automated browser tests a `window.__sk` object (start a run, place the jet, read the ground height).
 
 To rebuild the models after changing them (each takes about 10 seconds, on the processor only). Run them one at a time:
 

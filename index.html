@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sky canyon</title>
-<meta name="claude:search" content="Sky canyon: a fighter jet game in the browser. Thirteen missions over Dolomite-style mountains, an endless mode, an air race and free flight, with a real F/A-18 flight model, enemy pilots that fight back, missile trucks, bombers, radio, music and real recorded sound. Mouse, keyboard, controller and touch.">
+<meta name="claude:search" content="Sky canyon: a fighter jet game in the browser. Thirteen missions over Dolomite-style mountains, an endless mode, an air race and free flight in the Alps or over a tropical archipelago of volcanic islands, reefs and lagoons, with a real F/A-18 flight model, enemy pilots that fight back, missile trucks, bombers, radio, music and real recorded sound. Mouse, keyboard, controller and touch.">
 <link rel="stylesheet" href="css/style.css"></head>
 <body data-dev="kb">
 <canvas id="c" aria-label="Game view"></canvas>
@@ -37,7 +37,7 @@
 
 <section id="setup" class="screen panel" hidden>
   <h2><span class="here" id="suT">Free flight</span></h2>
-  <div class="rows"><button class="f set" data-set="tod">Time of day<b></b></button></div>
+  <div class="rows"><button class="f set" data-set="map">Map<b></b></button><button class="f set" data-set="tod">Time of day<b></b></button></div>
   <p id="suD" style="margin:3vh 0 3.4vh;max-width:32em"></p>
   <button class="f go" id="suGo">Take off</button><button class="f lnk" data-back style="margin-top:3vh">Back</button>
 </section>
@@ -109,6 +109,7 @@
 <script src="assets/su57.js"></script>
 <script src="assets/nature.js"></script>
 <script src="assets/range.js"></script>
+<script src="assets/islands.js"></script>
 <script src="assets/buildings.js"></script>
 <script src="assets/units.js"></script>
 <script src="assets/cockpit.js"></script>
