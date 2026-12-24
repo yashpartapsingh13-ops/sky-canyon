@@ -10,11 +10,11 @@ window.SCAudio=function(){
       ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=vol.all;
       const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=18;c.ratio.value=5;c.attack.value=.004;c.release.value=.22;out.connect(c);c.connect(ac.destination);
       wet=ac.createBiquadFilter();wet.type='lowpass';wet.frequency.value=20000;wet.connect(out);sfx=ac.createGain();sfx.gain.value=vol.sfx;sfx.connect(wet);vox=ac.createGain();vox.gain.value=vol.voice;/* voices go past the engine's compressor, so a loud engine cannot push them down; a limiter keeps them clean */{const l=ac.createDynamicsCompressor();l.threshold.value=-9;l.knee.value=6;l.ratio.value=12;l.attack.value=.002;l.release.value=.14;const m=ac.createGain();m.gain.value=.86;vox.connect(l);l.connect(m);m.connect(ac.destination)}
-      Object.keys(SRC).forEach(k=>ac.decodeAudioData(bin(SRC[k].s),b=>{B[k]=b;SRC[k].s=null;if(!loops&&['eng','cab','ab','gun','aagun','growl','rain','breath','heart','flap','rotor'].every(n=>B[n]))startLoops()},()=>{}));
+      Object.keys(SRC).forEach(k=>ac.decodeAudioData(bin(SRC[k].s),b=>{B[k]=b;SRC[k].s=null;if(!loops&&['eng','cab','ab','gun','aagun','growl','rain','rainc','breath','heart','flap','rotor'].every(n=>B[n]))startLoops()},()=>{}));
     }catch(e){ac=null}
   }
   function startLoops(){loops=true;
-    for(const [n,k] of [['eng','eng'],['cab','cab'],['ab','ab'],['wind','cab'],['gun','gun'],['aagun','aagun'],['growl','growl'],['rain','rain'],['breath','breath'],['heart','heart'],['flap','flap'],['rotor','rotor']]){
+    for(const [n,k] of [['eng','eng'],['cab','cab'],['ab','ab'],['wind','cab'],['gun','gun'],['aagun','aagun'],['growl','growl'],['rain','rain'],['rainc','rainc'],['breath','breath'],['heart','heart'],['flap','flap'],['rotor','rotor']]){
       const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=B[k];s.loop=true;s.loopStart=SRC[k].a;s.loopEnd=SRC[k].b;f.type=n==='wind'?'highpass':'lowpass';f.frequency.value=n==='wind'?500:18000;g.gain.value=0;s.connect(f);f.connect(g);g.connect(sfx);s.start(0,SRC[k].a+Math.random()*.5);L[n]={s,f,g:g.gain,on:0}}
   }
   const lp=(n,g,rate,freq,tau)=>{const l=L[n];if(!l)return;const t=ac.currentTime;l.g.setTargetAtTime(g,t,tau||.08);if(rate)l.s.playbackRate.setTargetAtTime(rate*slowK,t,.1);if(freq)l.f.frequency.setTargetAtTime(freq,t,.1)};
@@ -36,7 +36,7 @@ window.SCAudio=function(){
   let wnow=null,wT=0;function warn(k){if(!ac||!VOX[k]||ac.state!=='running'||vol.voice<=0||ac.currentTime<wT)return false;voiceReady(k);wT=ac.currentTime+VOX[k][0]+.25;let n=0;const go=()=>{const b=VB[k];if(!b||!b.duration){if(n++<40)setTimeout(go,15);return}const s=ac.createBufferSource();s.buffer=b;s.connect(vox);s.start();wnow=s;s.onended=()=>{if(wnow===s)wnow=null}};go();return true}
   /* a sound out in the world: later, duller and quieter with distance. ref = distance at which it is at full loudness */
   function at(n,p,o){o=o||{};const dx=p.x-lis.p.x,dy=p.y-lis.p.y,dz=p.z-lis.p.z,d=Math.hypot(dx,dy,dz)||1,ref=o.ref||120,g=(o.g||1)*Math.min(1,ref/(d+ref*.2));if(g<.012)return;
-    return play(n,Object.assign({},o,{g,delay:Math.min(o.max||2.2,d/340*(o.lag===undefined?.55:o.lag)),cut:clamp(20000*Math.exp(-d/900),260,20000),pan:.85*(dx*lis.r.x+dy*lis.r.y+dz*lis.r.z)/d}))}
+    return play(n,Object.assign({},o,{g,delay:Math.min(o.max||2.2,d/340*(o.lag===undefined?.55:o.lag)),cut:Math.min(o.cut||20000,clamp(20000*Math.exp(-d/(o.air||900)),260,20000)),pan:.85*(dx*lis.r.x+dy*lis.r.y+dz*lis.r.z)/d}))}
   function tone(fr,dur,type,v,delay){if(!ac||ac.state!=='running')return;const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setValueAtTime(v,t+Math.max(.006,dur-.012));g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+dur+.02)}
   /* continuous sounds, once per frame. s: on, ck cockpit, eng 0..1, ab 0..1, v m/s, q pressure, buf buffet, under water, gun, aa enemy guns 0..1, seek 0..1 missile head tone */
   function frame(s,dt){
@@ -47,7 +47,7 @@ window.SCAudio=function(){
     lp('wind',on*(ck?.10:.16)*(clamp(s.q/42000,0,1.2)+s.buf*.9)*(u?.2:1),1.15+.5*m,420+500*m,.1);
     lp('gun',on*(s.gun?(ck?.5:.62):0),1,ck?5200:16000,s.gun?.006:.02);if(L.gun&&L.gun.was&&!s.gun&&on)play('gunend',{g:ck?.35:.5});if(L.gun)L.gun.was=s.gun;
     lp('aagun',on*s.aa*.42,.92,2600,.05);lp('growl',on*s.seek*.16,.82+.5*s.seek,2400+4000*s.seek,.04);
-    lp('rain',on*(s.rain||0)*(ck?.42:.24),1.05,ck?3800:9000,.4);
+    lp('rain',on*(s.rain||0)*(ck?0:.42),1,12000,.4);lp('rainc',on*(s.rain||0)*(ck?.62:0),1.04,7000,.4);
     /* the pilot: breath in the mask and the heart, under stress. br, hb loudness; brr, hbr speed */
     lp('breath',(s.br||0)*.62,s.brr||1,ck?6500:3600,.25);lp('heart',(s.hb||0)*1.15,s.hbr||1,220,.2);lp('flap',(s.flap||0)*.34,1.05,7000,.3);lp('rotor',(s.rot||0)*.55,1,s.rotc||9000,.15);
     /* everything else steps back while somebody speaks */

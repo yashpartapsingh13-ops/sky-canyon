@@ -7,12 +7,15 @@ world of mountains, forests and lakes.
 - **Your squadron**: Rook, Wren and Moose fly with you, follow four orders, get hit, go home or bail out
 - **Emergencies**: hits break engines, hydraulics and displays or start a fire. One extinguisher bottle, warnings from the aircraft, and when nothing helps an ejection seat, a parachute you can steer and a rescue helicopter
 - **Hangar**: paint jobs earned with bonus goals, and a special weapon: quad missiles (four targets at once) or rockets
-- **Storms** with rain, gusts and lightning, and a photo mode in the pause menu
+- **Storms** with real lightning strikes, thunder that arrives late, rain curtains, water streaming over the canopy and whitecaps on the lakes; a photo mode in the pause menu
+- **Life on the lakes**: humpback whales that leap, blow and dive, sailing and fishing boats with wakes, gulls that scatter when you come by, hot-air balloons that glow at night. Fly low over the water and the jet tears a white trail out of it
 - **Endless**: waves that keep getting better, bombers every third, an ace every fifth
 - **Air race**: twenty gates against gold, silver, bronze and your own best split times
 - **Free flight**: take off, explore, land at the other airfield
 
 Made with Claude (Anthropic).
+
+![A humpback whale leaps out of the lake as the jet passes](fx/whale.webp)
 
 ![Over the lake](fx/title.webp)
 
@@ -70,6 +73,8 @@ assets/units.js       bomber, missile truck, radar truck, supply truck
 assets/cockpit.js     the pilot's cockpit: geometry, textures and baked light
 assets/people.js      the pilot and the ground crew
 assets/rescue.js      rescue helicopter, parachute, ejection seat
+assets/storm.js       photographs of lightning, cut out of the night sky
+assets/life.js        whale, boats, balloons and gulls
 assets/sounds.js      recorded sounds
 assets/voices.js      the radio voices
 assets/buildings.js   houses, chapel, barn, airfield buildings, fuel truck and grass
@@ -84,7 +89,8 @@ tools/blender/        turns the downloads into the files in assets/ (runs in Ble
 tools/erode.mjs       grows the mountain range: uplift, rivers, hard rock layers and landslides (about 12 seconds)
 tools/safe.sh         runs one heavy job at a time, at low priority, and stops it if memory gets tight
 tools/build_sounds.py cuts the recordings and music into game sounds
-tools/add_sounds.py   adds the emergency, ejection and helicopter sounds (run it after build_sounds.py)
+tools/add_sounds.py   adds the emergency, helicopter, storm, whale and bird sounds (run it after build_sounds.py)
+tools/build_lightning.py  cuts the lightning out of NASA's photographs -> assets/storm.js
 tools/voice_*         lists the radio lines, groups them into takes to record, finds each line in a take
 tools/build_voices.py cuts the takes into lines and makes them sound like a cockpit radio
 tools/build_offline.py  rebuilds play-offline/Sky canyon.html from the source files
@@ -105,7 +111,9 @@ play-offline/Sky canyon.html  single-file build
   terrain tiles streamed around the camera with a coarse far ring (`updTiles`, `buildFar`).
 - **The jet**: loads the Blender model and splits it into moving and breakable parts (`buildJet`), landing gear (`GEAR`), afterburner.
 - **Effects**: particle systems, the simulated-fire flipbooks (`makeFB`, `fbEmit`), fire lights, wrecks, tracers, break-up debris.
-- **Smoke ribbons** (`RIB`), fragments, sparks, shock waves and heat haze (`heatHaze`); **storm** (`WX`): rain, lightning, wet lens, gusts.
+- **Smoke ribbons** (`RIB`), fragments, sparks, shock waves and heat haze (`heatHaze`); **storm** (`WX`): rain, lightning, thunder, wet lens, gusts; the cloud ceiling is `stormSky`, the rain on the canopy `CKW`.
+- **Water** (`waterNormals`, `GL_WATER`): waves from a wind spectrum at five sizes, each moving at the speed real waves of that length have; the mirror image is spread by the slopes. **Spray and foam** (`SEA`), **whales, boats, gulls, balloons** (`LIFE`).
+- **Sharp picture at less cost** (`TAA`): the world is drawn at about two thirds of the size, slightly shifted in every frame, and put together from the frames before; `PACE` keeps the time between frames even.
 - **Combat**: special weapons (`SPW`), flak (`FLAK`), units (`UDEF`, `spawnUnit`), how enemies fly and fight (`airAI`, `turnTo`), missile trucks (`groundAI`), missiles and flares, target lock.
 - **Cockpit**: the model is lit by the real sun with its own shadow map; `ckMat` adds the baked sky light and reflections that turn with the jet. Displays: `drawHUD`, radar `drawFCR`, stores `drawSMS`, moving map `drawSA`, flight controls `drawFCS`, attitude `drawADI`, up-front panel `drawUF`, engines and fuel `drawEFD`, threats `drawRWR` (one is redrawn at a time). Warning lamps, dials, handles and mirrors: `updInstruments`.
 - **Cut scenes** (`FILM`, `js/scenes.js`): every shot puts its actors in place, flies them and has one camera (`ride` on the aircraft, `lev` beside it, `trip` on a tripod, `pit` in the cockpit, `hand` hands over to the player). The lens blur (`DOF`) uses the distance that every material writes into the picture's fourth channel. In a mission script, `yield m.film('name')` plays a scene and waits for it.
@@ -153,6 +161,8 @@ tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/
 python3 tools/blender/pack_people.py                     # -> assets/people.js
 tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/blender/build_rescue.py      # helicopter, parachute, seat
 python3 tools/blender/pack_rescue.py                     # -> assets/rescue.js
+tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/blender/build_life.py        # whale, boats, balloons, gulls
+python3 tools/blender/pack_life.py                       # -> assets/life.js
 ```
 
 Radio voices: every line in the missions and cut scenes has a recording, found by speaker and exact text. A changed or new line needs a new take
@@ -197,12 +207,15 @@ quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-supe
 - three.js r128 (MIT licence), in `vendor/`.
 - Ground crew: bodies, faces, skin, hair and clothes made with [MPFB](https://static.makehumancommunity.org/mpfb.html), the MakeHuman generator for Blender (assets CC0).
 - Rescue gear: ["SH-60B Seahawk Helicopter"](https://sketchfab.com/3d-models/sh-60b-seahawk-helicopter-558373489bc145e292342efbe4b982ed) by [MirzaArrafiERV_45](https://sketchfab.com/MirzaArrafiERV_45), ["Army Parachute"](https://sketchfab.com/3d-models/army-parachute-af52e08feebc4d94a244692212ac25bb) by [amaraklov](https://sketchfab.com/amaraklov), ["Fighter Jet Ejection Seat"](https://sketchfab.com/3d-models/fighter-jet-ejection-seat-d7ba3a2437d64dfe8309f4a557db8cd7) by [k.botond431](https://sketchfab.com/k.botond431), all [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), changed: simplified, split into parts, recoloured, shading baked.
+- Lightning: photographs by NASA / Kennedy Space Center (public domain): KSC-20220610-PH-NAS01_0005, _0007 and _0009, KSC-20220912-PH-NAS01_0002 and _0004, KSC-20220914-PH-NAS01_0004, from [images.nasa.gov](https://images.nasa.gov). NASA does not endorse this game.
+- Life on the lakes: ["High-Poly Humbpack Whale"](https://sketchfab.com/3d-models/high-poly-humbpack-whale-5a6a09f1c27e4d0f890f2a30c10d7a81) by [K9239](https://sketchfab.com/K9239), ["Sailboat"](https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb) by [Sergei](https://sketchfab.com/sergeif), ["Fisher boat"](https://sketchfab.com/3d-models/fisher-boat-385b039e95754dca8d8c045ed0c515cf) by [Batuhan13](https://sketchfab.com/Batuhan13),
+  ["PBR Hot Air Balloons"](https://sketchfab.com/3d-models/pbr-hot-air-balloons-b7931f6bde8f4e4694f6bb2f9f24b39b) by [Ferocious Industries](https://sketchfab.com/ferociousindustries.matthias) and ["Seagulls animated"](https://sketchfab.com/3d-models/seagulls-animated-73aed843190a4dfda55f2b65cc0f8d63) by [vicente betoret ferrero](https://sketchfab.com/deathcow), all [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Changed: simplified, textures packed into one, shading baked, the whale and the gulls set in motion by the game.
 - Radio voices: generated with [ElevenLabs](https://elevenlabs.io) (model Eleven v4; library voices Samara X, Mason, Jonathan, Maxim, Mar, Brian, Matt D and Quin), cut and filtered by `tools/build_voices.py`.
 - Pilot and deck helmets: ["Fighter Pilot Character"](https://sketchfab.com/3d-models/fighter-pilot-character-9c53b42d13994cefa8916729021b3104) by [SoftNote](https://sketchfab.com/softnote) and ["aircraft carrier set (carrier crew)"](https://sketchfab.com/3d-models/aircraft-carrier-set-carrier-crew-a16ff70624824a09b7d408b0bfcc2689) by [waelXcm](https://sketchfab.com/waelXcm), both [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), changed: simplified, posed, recoloured.
 - Cockpit: made for this game by script (`tools/blender/build_cockpit.py`). Layout and proportions follow NASA's drawing of the F/A-18 cockpit, image ARC-1993-AC83-0499-34 (public domain).
 - Fonts: Sofia Sans Condensed and Extra Condensed by Lettersoup, B612 and B612 Mono made for Airbus cockpits (all SIL Open Font Licence).
 - Music by [Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), shortened: "Americana", "Oppressive Gloom", "Five Armies", "The Descent", "Black Vortex", "Full On", "Discovery Hit".
-- Sounds: recordings from [freesound.org](https://freesound.org), all CC0, cut by `tools/build_sounds.py` and `tools/add_sounds.py`: [256519](https://freesound.org/s/256519/), [787636](https://freesound.org/s/787636/), [620310](https://freesound.org/s/620310/), [437929](https://freesound.org/s/437929/), [676005](https://freesound.org/s/676005/), [870602](https://freesound.org/s/870602/), [854493](https://freesound.org/s/854493/), [534855](https://freesound.org/s/534855/), [162445](https://freesound.org/s/162445/), [883850](https://freesound.org/s/883850/), [104883](https://freesound.org/s/104883/), [829068](https://freesound.org/s/829068/), [611449](https://freesound.org/s/611449/), [621817](https://freesound.org/s/621817/), [151858](https://freesound.org/s/151858/), [135495](https://freesound.org/s/135495/), [135496](https://freesound.org/s/135496/), [324370](https://freesound.org/s/324370/), [751345](https://freesound.org/s/751345/), [618489](https://freesound.org/s/618489/), [250200](https://freesound.org/s/250200/), [784660](https://freesound.org/s/784660/), [703247](https://freesound.org/s/703247/), [182050](https://freesound.org/s/182050/), [267893](https://freesound.org/s/267893/), [351371](https://freesound.org/s/351371/), [116645](https://freesound.org/s/116645/), [30932](https://freesound.org/s/30932/), [760245](https://freesound.org/s/760245/), [47646](https://freesound.org/s/47646/), [569666](https://freesound.org/s/569666/), [457037](https://freesound.org/s/457037/), [375999](https://freesound.org/s/375999/), [675992](https://freesound.org/s/675992/), [691710](https://freesound.org/s/691710/), [699823](https://freesound.org/s/699823/).
+- Sounds: recordings from [freesound.org](https://freesound.org), all CC0, cut by `tools/build_sounds.py` and `tools/add_sounds.py`: [256519](https://freesound.org/s/256519/), [787636](https://freesound.org/s/787636/), [620310](https://freesound.org/s/620310/), [437929](https://freesound.org/s/437929/), [676005](https://freesound.org/s/676005/), [870602](https://freesound.org/s/870602/), [854493](https://freesound.org/s/854493/), [534855](https://freesound.org/s/534855/), [162445](https://freesound.org/s/162445/), [883850](https://freesound.org/s/883850/), [104883](https://freesound.org/s/104883/), [829068](https://freesound.org/s/829068/), [611449](https://freesound.org/s/611449/), [621817](https://freesound.org/s/621817/), [151858](https://freesound.org/s/151858/), [135495](https://freesound.org/s/135495/), [135496](https://freesound.org/s/135496/), [324370](https://freesound.org/s/324370/), [751345](https://freesound.org/s/751345/), [618489](https://freesound.org/s/618489/), [250200](https://freesound.org/s/250200/), [784660](https://freesound.org/s/784660/), [703247](https://freesound.org/s/703247/), [182050](https://freesound.org/s/182050/), [267893](https://freesound.org/s/267893/), [351371](https://freesound.org/s/351371/), [116645](https://freesound.org/s/116645/), [30932](https://freesound.org/s/30932/), [760245](https://freesound.org/s/760245/), [47646](https://freesound.org/s/47646/), [569666](https://freesound.org/s/569666/), [457037](https://freesound.org/s/457037/), [375999](https://freesound.org/s/375999/), [675992](https://freesound.org/s/675992/), [691710](https://freesound.org/s/691710/), [699823](https://freesound.org/s/699823/), [840628](https://freesound.org/s/840628/), [574412](https://freesound.org/s/574412/), [616992](https://freesound.org/s/616992/), [717844](https://freesound.org/s/717844/), [615844](https://freesound.org/s/615844/), [765793](https://freesound.org/s/765793/), [574674](https://freesound.org/s/574674/), [533985](https://freesound.org/s/533985/), [171945](https://freesound.org/s/171945/), [583348](https://freesound.org/s/583348/), [560886](https://freesound.org/s/560886/), [512099](https://freesound.org/s/512099/).
 - Bomber: ["Tu-22M3"](https://sketchfab.com/3d-models/da59874e999a41f4a73da4c0bc5d1f43) by [shermannwolf](https://sketchfab.com/shermannwolf). Missile truck: ["Pantsir-S1"](https://sketchfab.com/3d-models/3cb67b0bae10418190e7ce32142231e4) by [SanderWolf_](https://sketchfab.com/SanderWolf_).
   Radar: ["Renault TRM Radar Truck"](https://sketchfab.com/3d-models/1ad95e5724624a3bba7d36a686817efc) by [MirzaArrafiERV_45](https://sketchfab.com/MirzaArrafiERV_45). Supply truck: ["Ural 4320"](https://sketchfab.com/3d-models/f953c51a5dbc4a15949f4dcc0905c4e8) by [davidbroutian](https://sketchfab.com/davidbroutian).
   All CC BY 4.0. Changed: simplified, interiors removed, textures packed into one, shading baked.

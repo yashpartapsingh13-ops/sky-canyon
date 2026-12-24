@@ -7,7 +7,7 @@ const EYE=[0,.89,-3.92];
 /* close-up of the pilot. yaw: where he looks, first and then */
 const face=(F,me,o)=>Object.assign({d:2.4,pit:true,cast:{me},ap:.011,focus:.72,hh:.16,cam:F.k.pit(o.p||[.27,1.0,-4.63],o.l||[.0,.875,-3.95],{p2:o.p2||[.22,.985,-4.60],f:o.f||[40,37],e:'lin'}),act:(f,u)=>f.head((o.y0||0)+((o.y1||0)-(o.y0||0))*ez((u-.25)/.4),(o.x0||0)+((o.x1||0)-(o.x0||0))*ez((u-.45)/.3))},o.s||{});
 /* the last shot of an opening: from in front of the jet to behind it, with the title */
-const hand=(F,name,n,o={})=>{const g=F.now().on,d=o.d||4.6;return {d,cast:{me:F.home(d,o.me)},cam:F.k.hand(o.p||(g?[15,7.5,-1.3]:[19,10,1.2]),o.l||[0,0,.3],{p2:o.p2||(g?[12.5,6,-1.0]:[15,9,2.0]),g,t:o.t||.42,sw:o.sw,f:g?40:44}),title:{t:name,b:'Mission '+(window.SCMissions.findIndex(m=>m.name===name)+1||n),d:3.3},hh:.12,say:o.say,on:[[.15,f=>{f.snd('boomfar',{g:.55,cut:420,ui:1});f.snd('thun3',{g:.25,cut:300,ui:1})}]].concat(o.on||[])}};
+const hand=(F,name,n,o={})=>{const g=F.now().on,d=o.d||4.6;return {d,cast:{me:F.home(d,o.me)},cam:F.k.hand(o.p||(g?[15,7.5,-1.3]:[19,10,1.2]),o.l||[0,0,.3],{p2:o.p2||(g?[12.5,6,-1.0]:[15,9,2.0]),g,t:o.t||.42,sw:o.sw,f:g?40:44}),title:{t:name,b:'Mission '+(window.SCMissions.findIndex(m=>m.name===name)+1||n),d:3.3},hh:.12,say:o.say,on:[[.15,f=>{f.snd('boomfar',{g:.55,cut:420,ui:1});f.snd('thF',{g:.25,cut:300,ui:1})}]].concat(o.on||[])}};
 const X={};
 
 /* ================================================================ First flight */
@@ -166,7 +166,7 @@ X.night={
 X.storm={
  open(F){const k=F.k,q=F.now(),[x,z,h]=F.spot(q.z,{r:900});
   return [
-  {d:3.8,cap:['Radar station, north side','16:44'],mus:'low',lag:7,cast:{t:['radartruck',{x,z,psi:.6,dish:.9,near:1}]},cam:k.trip([x+11,h+1.5,z+13],null,{l:[x,h+4.4,z],l2:[x,h+5.6,z],f:[46,42]}),on:[[1.7,f=>{f.bolt(x-70,z-150);f.flash(1.6);f.fire(x,h+6,z,.22);f.get('t').dish=.05;f.snd('thun1',{g:1})}]],say:[[2.0,S,'Ibex One, Stella. Lightning just took my radar.']],vib:.2},
+  {d:3.8,cap:['Radar station, north side','16:44'],mus:'low',lag:7,cast:{t:['radartruck',{x,z,psi:.6,dish:.9,near:1}]},cam:k.trip([x+11,h+1.5,z+13],null,{l:[x,h+4.4,z],l2:[x,h+5.6,z],f:[46,42]}),on:[[1.7,f=>{f.bolt(x-70,z-150);f.flash(1.6);f.fire(x,h+6,z,.22);f.get('t').dish=.05;f.snd('thA',{g:1})}]],say:[[2.0,S,'Ibex One, Stella. Lightning just took my radar.']],vib:.2},
   {d:3.2,cast:{me:{x:q.x,y:Math.max(q.y+260,620),z:q.z+300,psi:q.psi,v:215,phi:.35,pt:-.3,pk:.8,n:1.8}},cam:k.ride('me',[6.6,1.5,6.2],[-2.5,.2,-8],{p2:[6.4,1.3,5.6],f:[60,56]}),on:[[1.2,f=>{const p=f.lead.p;f.bolt(p.x-420,p.z-900);f.flash(1)}]],vib:.7,say:[[.7,S,'I can\u2019t see a thing. You\u2019ll have to be my eyes.']]},
   face(F,{x:q.x,y:Math.max(q.y+260,620),z:q.z-200,psi:q.psi,v:215,phi:-.12,pt:.12},{y0:-.25,y1:.3,x0:.05,x1:.12,s:{d:2.5,vib:.5,on:[[1.0,f=>f.flash(1.2)]]}}),
   hand(F,'Thunderhead',6)]},
