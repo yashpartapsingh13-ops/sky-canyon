@@ -30,7 +30,7 @@ window.SCAudio=function(){
   function tone(fr,dur,type,v,delay){if(!ac||ac.state!=='running')return;const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setValueAtTime(v,t+Math.max(.006,dur-.012));g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+dur+.02)}
   /* continuous sounds, once per frame. s: on, ck cockpit, eng 0..1, ab 0..1, v m/s, q pressure, buf buffet, under water, gun, aa enemy guns 0..1, seek 0..1 missile head tone */
   function frame(s,dt){
-    if(!ac||!loops)return;const on=s.on?1:0,ck=s.ck?1:0,m=clamp(s.v/300,0,1.3),u=s.under?1:0;
+    if(!ac||!loops)return;const on=+s.on||0,ck=s.ck?1:0,m=clamp(s.v/300,0,1.3),u=s.under?1:0;
     lp('eng',on*(ck?.10+.10*s.eng:.20+.22*s.eng)*(u?.5:1),.72+.38*s.eng+.05*m,u?240:ck?900+900*s.eng:2600+9000*s.eng,.12);
     lp('ab',on*s.ab*(ck?.26:.62)*(u?.3:1),.9+.12*s.ab,u?240:ck?1100:15000,.07);
     lp('cab',on*(ck?.34:.06)*(.35+.65*m),.86+.22*m,u?300:9000,.2);

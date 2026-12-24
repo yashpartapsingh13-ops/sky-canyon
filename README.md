@@ -54,6 +54,7 @@ index.html            page markup: menus and touch buttons
 css/style.css         the menus, styled after airfield signs
 js/game.js            the game itself (see below)
 js/missions.js        the missions, each a script that reads from top to bottom
+js/scenes.js          the cut scenes: a list of shots for every mission
 js/audio.js           sound mixing and music
 music/, fonts/, vendor/  music, typefaces, three.js
 assets/f18.js         the player jet: geometry and textures
@@ -62,6 +63,7 @@ assets/nature.js      trees, boulder and ground textures
 assets/range.js       heights of the mountain range
 assets/units.js       bomber, missile truck, radar truck, supply truck
 assets/cockpit.js     the pilot's cockpit: geometry, textures and baked light
+assets/people.js      the pilot and the ground crew
 assets/sounds.js      recorded sounds
 assets/buildings.js   houses, chapel, barn, airfield buildings, fuel truck and grass
 assets-src/           the downloaded models and materials as they came, with their licences, and the converted pieces (baked/).
@@ -96,6 +98,8 @@ play-offline/Sky canyon.html  single-file build
 - **Smoke ribbons** (`RIB`), fragments, sparks, shock waves and heat haze (`heatHaze`); **storm** (`WX`): rain, lightning, wet lens, gusts.
 - **Combat**: special weapons (`SPW`), flak (`FLAK`), units (`UDEF`, `spawnUnit`), how enemies fly and fight (`airAI`, `turnTo`), missile trucks (`groundAI`), missiles and flares, target lock.
 - **Cockpit**: the model is lit by the real sun with its own shadow map; `ckMat` adds the baked sky light and reflections that turn with the jet. Displays: `drawHUD`, radar `drawFCR`, stores `drawSMS`, moving map `drawSA`, flight controls `drawFCS`, attitude `drawADI`, up-front panel `drawUF`, engines and fuel `drawEFD`, threats `drawRWR` (one is redrawn at a time). Warning lamps, dials, handles and mirrors: `updInstruments`.
+- **Cut scenes** (`FILM`, `js/scenes.js`): every shot puts its actors in place, flies them and has one camera (`ride` on the aircraft, `lev` beside it, `trip` on a tripod, `pit` in the cockpit, `hand` hands over to the player). The lens blur (`DOF`) uses the distance that every material writes into the picture's fourth channel. In a mission script, `yield m.film('name')` plays a scene and waits for it.
+- **People** (`PPL`): the seated pilot and the crew, whose poses blend from one to the other.
 - **Gun** (`GUN`): muzzle flash and gun gas at the port on the nose; every third shell is a tracer.
 - **Session**: mouse flying (`steer`), controller (`GP`), mission runner (`MS`), opening shots (`CIN`), kill camera (`KC`), start, checkpoints and results.
 - **Hangar paints** (`PAINTS`, drawn in the shader `GL_PAINT`) and **photo mode** (`PHOTO`).
@@ -128,6 +132,13 @@ tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/
 python3 tools/blender/pack_cockpit.py                    # -> assets/cockpit.js
 ```
 
+The pilot and the crew have no skeleton of their own; the script gives them joints and poses them:
+
+```
+tools/safe.sh /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -P tools/blender/build_people.py     # add "-- look" for a picture
+python3 tools/blender/pack_people.py                     # -> assets/people.js
+```
+
 To regenerate the fire textures (takes a few minutes):
 
 ```
@@ -158,6 +169,7 @@ quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-supe
 ## Credits
 
 - three.js r128 (MIT licence), in `vendor/`.
+- People: ["Fighter Pilot Character"](https://sketchfab.com/3d-models/fighter-pilot-character-9c53b42d13994cefa8916729021b3104) by [SoftNote](https://sketchfab.com/softnote) and ["aircraft carrier set (carrier crew)"](https://sketchfab.com/3d-models/aircraft-carrier-set-carrier-crew-a16ff70624824a09b7d408b0bfcc2689) by [waelXcm](https://sketchfab.com/waelXcm), both [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), changed: simplified, posed, recoloured.
 - Cockpit: made for this game by script (`tools/blender/build_cockpit.py`). Layout and proportions follow NASA's drawing of the F/A-18 cockpit, image ARC-1993-AC83-0499-34 (public domain).
 - Fonts: Sofia Sans Condensed and Extra Condensed by Lettersoup, B612 and B612 Mono made for Airbus cockpits (all SIL Open Font Licence).
 - Music by [Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), shortened: "Americana", "Oppressive Gloom", "Five Armies", "The Descent", "Black Vortex", "Full On", "Discovery Hit".
