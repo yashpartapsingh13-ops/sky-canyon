@@ -3,7 +3,9 @@
 A fighter-jet game that runs in the browser, built with [three.js](https://threejs.org) (r128). Fly an F/A-18 with a real flight model over an open
 world of mountains, forests and lakes.
 
-- **Six missions** with radio, checkpoints, cut-scenes and grades: Scramble, The runner, Under the radar, Road block, Night watch, Red Kite
+- **Eight missions** with radio, checkpoints, cut-scenes, grades and three bonus goals each: Scramble, The runner, Under the radar, Road block, Night watch, Thunderhead, The raid, Red Kite
+- **Hangar**: paint jobs earned with bonus goals, and a special weapon: quad missiles (four targets at once) or rockets
+- **Storms** with rain, gusts and lightning, and a photo mode in the pause menu
 - **Endless**: waves that keep getting better, bombers every third, an ace every fifth
 - **Air race**: twenty gates against gold, silver, bronze and your own best split times
 - **Free flight**: take off, explore, land at the other airfield
@@ -34,6 +36,7 @@ python3 -m http.server 8000
 | Gun | Space or left click | A |
 | Missile | E or right click | B |
 | Flares | F | X |
+| Switch to the special weapon | R | L3 |
 | Next target | Tab | D-pad left |
 | Look at the target | hold V | hold Y |
 | Rudder | Z X | LB RB |
@@ -89,9 +92,11 @@ play-offline/Sky canyon.html  single-file build
   terrain tiles streamed around the camera with a coarse far ring (`updTiles`, `buildFar`).
 - **The jet**: loads the Blender model and splits it into moving and breakable parts (`buildJet`), landing gear (`GEAR`), afterburner.
 - **Effects**: particle systems, the simulated-fire flipbooks (`makeFB`, `fbEmit`), fire lights, wrecks, tracers, break-up debris.
-- **Combat**: units (`UDEF`, `spawnUnit`), how enemies fly and fight (`airAI`, `turnTo`), missile trucks (`groundAI`), missiles and flares, target lock.
+- **Smoke ribbons** (`RIB`), fragments, sparks, shock waves and heat haze (`heatHaze`); **storm** (`WX`): rain, lightning, wet lens, gusts.
+- **Combat**: special weapons (`SPW`), flak (`FLAK`), units (`UDEF`, `spawnUnit`), how enemies fly and fight (`airAI`, `turnTo`), missile trucks (`groundAI`), missiles and flares, target lock.
 - **Cockpit**: instrument panel, gauges, attitude ball, radar and weapons screens, head-up display, mirrors.
 - **Session**: mouse flying (`steer`), controller (`GP`), mission runner (`MS`), opening shots (`CIN`), kill camera (`KC`), start, checkpoints and results.
+- **Hangar paints** (`PAINTS`, drawn in the shader `GL_PAINT`) and **photo mode** (`PHOTO`).
 - **Display** (`drawOverlay`), **main loop and cameras** (`update`), **menus** (`UI`) and the mission **chart** drawn from the terrain (`CHART`).
 
 ## Making changes
@@ -146,7 +151,7 @@ quoted in [this discussion](https://forum.warthunder.com/t/boeing-f-a-18e-f-supe
 - three.js r128 (MIT licence), in `vendor/`.
 - Fonts: Sofia Sans Condensed and Extra Condensed by Lettersoup, B612 and B612 Mono made for Airbus cockpits (all SIL Open Font Licence).
 - Music by [Kevin MacLeod](https://incompetech.com), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), shortened: "Americana", "Oppressive Gloom", "Five Armies", "The Descent", "Black Vortex", "Full On", "Discovery Hit".
-- Sounds: recordings from [freesound.org](https://freesound.org), all CC0, cut by `tools/build_sounds.py`: [162445](https://freesound.org/s/162445/), [883850](https://freesound.org/s/883850/), [104883](https://freesound.org/s/104883/), [829068](https://freesound.org/s/829068/), [611449](https://freesound.org/s/611449/), [621817](https://freesound.org/s/621817/), [151858](https://freesound.org/s/151858/), [135495](https://freesound.org/s/135495/), [135496](https://freesound.org/s/135496/), [324370](https://freesound.org/s/324370/), [751345](https://freesound.org/s/751345/), [618489](https://freesound.org/s/618489/), [250200](https://freesound.org/s/250200/), [784660](https://freesound.org/s/784660/), [703247](https://freesound.org/s/703247/), [182050](https://freesound.org/s/182050/), [267893](https://freesound.org/s/267893/), [351371](https://freesound.org/s/351371/), [116645](https://freesound.org/s/116645/), [30932](https://freesound.org/s/30932/), [760245](https://freesound.org/s/760245/), [47646](https://freesound.org/s/47646/), [569666](https://freesound.org/s/569666/), [457037](https://freesound.org/s/457037/).
+- Sounds: recordings from [freesound.org](https://freesound.org), all CC0, cut by `tools/build_sounds.py`: [162445](https://freesound.org/s/162445/), [883850](https://freesound.org/s/883850/), [104883](https://freesound.org/s/104883/), [829068](https://freesound.org/s/829068/), [611449](https://freesound.org/s/611449/), [621817](https://freesound.org/s/621817/), [151858](https://freesound.org/s/151858/), [135495](https://freesound.org/s/135495/), [135496](https://freesound.org/s/135496/), [324370](https://freesound.org/s/324370/), [751345](https://freesound.org/s/751345/), [618489](https://freesound.org/s/618489/), [250200](https://freesound.org/s/250200/), [784660](https://freesound.org/s/784660/), [703247](https://freesound.org/s/703247/), [182050](https://freesound.org/s/182050/), [267893](https://freesound.org/s/267893/), [351371](https://freesound.org/s/351371/), [116645](https://freesound.org/s/116645/), [30932](https://freesound.org/s/30932/), [760245](https://freesound.org/s/760245/), [47646](https://freesound.org/s/47646/), [569666](https://freesound.org/s/569666/), [457037](https://freesound.org/s/457037/), [375999](https://freesound.org/s/375999/), [675992](https://freesound.org/s/675992/), [691710](https://freesound.org/s/691710/), [699823](https://freesound.org/s/699823/).
 - Bomber: ["Tu-22M3"](https://sketchfab.com/3d-models/da59874e999a41f4a73da4c0bc5d1f43) by [shermannwolf](https://sketchfab.com/shermannwolf). Missile truck: ["Pantsir-S1"](https://sketchfab.com/3d-models/3cb67b0bae10418190e7ce32142231e4) by [SanderWolf_](https://sketchfab.com/SanderWolf_).
   Radar: ["Renault TRM Radar Truck"](https://sketchfab.com/3d-models/1ad95e5724624a3bba7d36a686817efc) by [MirzaArrafiERV_45](https://sketchfab.com/MirzaArrafiERV_45). Supply truck: ["Ural 4320"](https://sketchfab.com/3d-models/f953c51a5dbc4a15949f4dcc0905c4e8) by [davidbroutian](https://sketchfab.com/davidbroutian).
   All CC BY 4.0. Changed: simplified, interiors removed, textures packed into one, shading baked.

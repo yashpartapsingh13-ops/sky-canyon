@@ -31,10 +31,11 @@ Z = {
     'sonic': fade(norm(rd('sonic2', .55, 6, 2)), .002, 2.5), 'hit1': fade(norm(rd('hitm', .235, .8)), .001, .25), 'hit2': fade(norm(rd('ping', .035, .4)), .001, .15), 'thud1': fade(norm(rd('hitpack', .1, .42)), .001, .1), 'thud2': fade(norm(rd('hitpack', 1.1, 1.6)), .001, .15),
     'ric1': fade(norm(rd('ric', .97, 1.5)), .001, .2), 'ric2': fade(norm(rd('ric', 1.62, 2.3)), .001, .2),
     'sqin': fade(norm(rd('sq2', 0, .12), .6), .002, .03), 'sqout': fade(norm(rd('sq3', .12, .24), .6), .004, .02), 'growl': loop(norm(rd('growl', .5, 5.6), .5), .4),
+    'thun1': fade(norm(rd('tA', .72, 4.6, 2)), .002, 2), 'thun2': fade(norm(rd('tA', 7.15, 11.5, 2)), .002, 2), 'thun3': fade(norm(rd('tC', .3, 7.5, 2)), .3, 3.5), 'rain': loop(level(norm(rd('rain1', 12, 24, 2)))), 'rocket': fade(norm(rd('hydra', 0, .46)), .001, .12),
     'click': fade(norm(rd('sw2', .03, .16)), .001, .04), 'clack': fade(norm(rd('sw2', .335, .5)), .001, .05),
 }
 os.makedirs(os.path.join(ROOT, 'assets-src', 'snd'), exist_ok=True); out = {}
-LOOPS = ('eng', 'cab', 'ab', 'gun', 'aagun', 'growl')
+LOOPS = ('rain', 'eng', 'cab', 'ab', 'gun', 'aagun', 'growl')
 for k, x in Z.items():
     x = eq(x, 30, 15500); x = norm(x, .5 if k == 'growl' else .89); f = os.path.join(ROOT, 'assets-src', 'snd', k + '.mp3')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1]), '-i', '-', '-c:a', 'libmp3lame', '-b:a', '64k' if x.shape[1] == 1 else '112k', f], input=x.astype(np.float32).tobytes(), check=True)

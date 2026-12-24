@@ -10,17 +10,18 @@
 <canvas id="c" aria-label="Game view"></canvas>
 <canvas id="ov" aria-hidden="true"></canvas>
 <canvas id="mmap" aria-label="Map, click to zoom"></canvas>
-<div id="pad"><div id="stick"><i></i></div><button id="boost">Speed</button><button id="brkbtn">Brake</button><button id="firebtn">Gun</button><button id="misbtn">Missile</button><button id="flrbtn">Flares</button><button id="gearbtn">Gear</button><button id="pausebtn" class="tp">II</button><button id="viewbtn" class="tp">View</button></div>
+<div id="pad"><div id="stick"><i></i></div><button id="boost">Speed</button><button id="brkbtn">Brake</button><button id="firebtn">Gun</button><button id="misbtn">Missile</button><button id="wpnbtn">Quad</button><button id="flrbtn">Flares</button><button id="gearbtn">Gear</button><button id="pausebtn" class="tp">II</button><button id="viewbtn" class="tp">View</button></div>
 <div id="load"><b id="loadT">Sky<br>Canyon</b><span id="loadmsg">Starting the engines</span></div>
 
 <section id="menu" class="screen" hidden>
   <h1>Sky<br>Canyon</h1>
   <div class="list">
     <button class="f item" id="mgo" data-d="">Continue</button>
-    <button class="f item" id="mmis" data-d="Six missions, from the first scramble to the last duel over Lago Nord.">Missions</button>
+    <button class="f item" id="mmis" data-d="Eight missions, from the first scramble to the last duel over Lago Nord.">Missions</button>
     <button class="f item" id="mend" data-d="Wave after wave. Every third brings bombers, every fifth an ace.">Endless</button>
     <button class="f item" id="mrace" data-d="Twenty gates down the river, against the clock and your own best time.">Air race</button>
     <button class="f item" id="mfree" data-d="No enemies and no clock. Take off, look around, land at the other field.">Free flight</button>
+    <button class="f item" id="mhan" data-d="Paint jobs and special weapons. New paints are earned with bonus goals.">Hangar</button>
     <button class="f item" id="mset" data-d="Difficulty, mouse flying, graphics, sound.">Settings</button>
     <button class="f item" id="mkey" data-d="Every key, and the controller layout.">Controls</button>
     <button class="f item" id="mcre" data-d="The people whose work is in here.">Credits</button>
@@ -30,7 +31,7 @@
 
 <section id="missions" class="screen plate" hidden>
   <div class="col"><h2><span class="here">Missions</span></h2><div id="mlist"></div><div class="foot"><button class="f lnk" data-back>Back</button></div></div>
-  <div class="col" id="brief"><h3 id="bT"></h3><p class="when" id="bW"></p><p id="bP"></p><ul id="bG"></ul><button class="f go" id="bGo">Fly mission</button></div>
+  <div class="col" id="brief"><h3 id="bT"></h3><p class="when" id="bW"></p><p id="bP"></p><ul id="bG"></ul><h4>Bonus goals</h4><ul id="bB" class="bon"></ul><button class="f go" id="bGo">Fly mission</button></div>
   <canvas id="chart"></canvas>
 </section>
 
@@ -39,6 +40,13 @@
   <div class="rows"><button class="f set" data-set="tod">Time of day<b></b></button></div>
   <p id="suD" style="margin:3vh 0 3.4vh;max-width:32em"></p>
   <button class="f go" id="suGo">Take off</button><button class="f lnk" data-back style="margin-top:3vh">Back</button>
+</section>
+
+<section id="hangar" class="screen panel" hidden>
+  <h2><span class="here">Hangar</span></h2>
+  <div class="rows"><button class="f set" data-set="paint">Paint<b></b></button><button class="f set" data-set="spw">Special weapon<b></b></button></div>
+  <p id="hP" class="note"></p><p id="hS" class="note"></p><p id="hW" class="note"></p>
+  <button class="f lnk" data-back style="margin-top:3vh">Back</button>
 </section>
 
 <section id="settings" class="screen panel" hidden>
@@ -78,12 +86,12 @@
 
 <section id="pause" class="screen panel" hidden>
   <h2>Paused</h2><p id="pauseO"></p>
-  <div class="list"><button class="f item" id="resume">Continue</button><button class="f item" id="prest">Start again</button><button class="f item" id="pset">Settings</button><button class="f item" id="pkey">Controls</button><button class="f item" id="quit">Leave to menu</button></div>
+  <div class="list"><button class="f item" id="resume">Continue</button><button class="f item" id="prest">Start again</button><button class="f item" id="pphoto">Photo mode</button><button class="f item" id="pset">Settings</button><button class="f item" id="pkey">Controls</button><button class="f item" id="quit">Leave to menu</button></div>
 </section>
 
 <section id="over" class="screen panel" hidden>
   <div class="top"><h2 id="overT"></h2><span id="oMark" hidden></span></div>
-  <p id="overS"></p><div id="oRows"></div>
+  <p id="overS"></p><div class="two"><div id="oRows"></div><ul id="oBon" class="bon"></ul></div>
   <div class="list"><button class="f item" id="next">Next</button><button class="f item" id="again">Try again</button><button class="f item" id="tomenu">Back to menu</button></div>
 </section>
 
